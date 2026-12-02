@@ -1055,22 +1055,27 @@
     }
 
     .qty-tight-group {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 5px;
+      justify-content: flex-start;
+      gap: 3px;
       min-width: 0;
-      flex-wrap: wrap;
+      width: 100%;
+      flex-wrap: nowrap;
+      margin-left: 0;
+      padding-left: 0;
     }
 
     .qty-box {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
+      gap: 3px;
+      padding: 3px 6px;
       border-radius: 9px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       border: 1px solid transparent;
+      flex-shrink: 0;
     }
 
     .qty-box.stock-ok {
@@ -1103,12 +1108,13 @@
     }
 
     .location-standalone {
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 800;
       color: #0f172a;
       letter-spacing: -0.02em;
       line-height: 1;
-      margin-left: 4px;
+      margin-left: 2px;
+      flex-shrink: 0;
     }
 
     /* 3:4 Portrait Thumbnail flush right */
@@ -2712,7 +2718,164 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-  </style>
+  
+    /* Dark Mode Theme Overrides */
+    body.dark-mode {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --border-light: #1f2937;
+      --border-mid: #334155;
+      --primary: #6366f1;
+      --primary-dark: #a5b4fc;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --rose-border: rgba(244, 63, 94, 0.35);
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .app-shell,
+    body.dark-mode .fullpage-overlay,
+    body.dark-mode .home-sticky-stats-wrap,
+    body.dark-mode .filter-stack,
+    body.dark-mode .categories-sticky-header {
+      background: #0b1120 !important;
+    }
+
+    body.dark-mode .top-header,
+    body.dark-mode .fullpage-header,
+    body.dark-mode .bottom-nav,
+    body.dark-mode .modal-sheet,
+    body.dark-mode .left-drawer,
+    body.dark-mode .settings-card,
+    body.dark-mode .stat-card,
+    body.dark-mode .home-dw-sales-card,
+    body.dark-mode .home-weekly-vchart-card,
+    body.dark-mode .home-barchart-card,
+    body.dark-mode .warranty-search-row,
+    body.dark-mode .warranty-item-card,
+    body.dark-mode .rr-request-card,
+    body.dark-mode .customer-card-btn,
+    body.dark-mode .company-list-card,
+    body.dark-mode .cat-card,
+    body.dark-mode .sale-catalog-card,
+    body.dark-mode .empty-state,
+    body.dark-mode .payment-summary-strip {
+      background: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .home-premium-stat-items,
+    body.dark-mode .home-dw-box {
+      background: rgba(79, 70, 229, 0.16) !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+
+    body.dark-mode .home-premium-stat-stock {
+      background: rgba(5, 150, 105, 0.16) !important;
+      border-color: rgba(52, 211, 153, 0.35) !important;
+    }
+
+    body.dark-mode .home-premium-stat-sale,
+    body.dark-mode .home-dw-box.weekly {
+      background: rgba(219, 39, 119, 0.16) !important;
+      border-color: rgba(244, 114, 182, 0.35) !important;
+    }
+
+    body.dark-mode .product-card,
+    body.dark-mode .cat-card[style],
+    body.dark-mode .detail-kv-box[style],
+    body.dark-mode .customer-card-btn[style] {
+      background: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .swipe-wrapper {
+      background: #1e293b !important;
+      border-color: #1f2937 !important;
+    }
+
+    body.dark-mode .modal-header,
+    body.dark-mode .modal-footer,
+    body.dark-mode .detail-kv-box,
+    body.dark-mode .cart-item-row,
+    body.dark-mode .picker-option,
+    body.dark-mode .sale-product-box,
+    body.dark-mode .prod-img-picker-box,
+    body.dark-mode .detail-qr-top-card,
+    body.dark-mode .home-vchart-cols,
+    body.dark-mode .home-barchart-track,
+    body.dark-mode .live-match-box,
+    body.dark-mode .live-match-item,
+    body.dark-mode .mobile-glass-option-btn,
+    body.dark-mode .warranty-choice-btn,
+    body.dark-mode .warranty-month-btn,
+    body.dark-mode .btn-secondary {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .text-input,
+    body.dark-mode .prod-name-field,
+    body.dark-mode .auto-expand-textarea,
+    body.dark-mode .search-box,
+    body.dark-mode .search-input,
+    body.dark-mode select.text-input {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .drawer-item-btn {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .nav-btn.active {
+      background: rgba(99, 102, 241, 0.22) !important;
+      color: #a5b4fc !important;
+    }
+
+    body.dark-mode .category-pill {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+
+    body.dark-mode .location-standalone {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #firebaseLoginOverlay {
+      background: #0b1120 !important;
+    }
+
+    body.dark-mode #firebaseLoginOverlay > div {
+      background: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .a5-bill-sheet {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+</style>
 </head>
 <body>
   <!-- Single Account Login Screen (No Sign Up) -->
@@ -3084,6 +3247,16 @@
             <button type="button" id="savePaymentQrUpiBtn" class="btn-primary no-wrap">Save QR</button>
           </div>
           <div id="paymentQrStatusText" class="live-match-sub" style="margin-top:7px;font-weight:700;color:#334155;">No Payment UPI ID set yet.</div>
+        </div>
+
+        <div class="settings-card">
+          <h2 class="settings-card-title no-wrap">Dark Mode</h2>
+          <p class="settings-card-desc">Switch between light and dark theme across the app.</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="darkModeStatusBadge" class="warranty-badge-no no-wrap">Off</span>
+            <button type="button" id="toggleDarkModeBtn" class="btn-primary no-wrap">Turn ON</button>
+          </div>
+          <div id="darkModeHelperText" class="live-match-sub" style="margin-top:8px;">Light mode is currently active.</div>
         </div>
 
         <div class="settings-card">
@@ -3945,6 +4118,11 @@
         </div>
 
         <div>
+          <label for="prodManualCode" class="field-label no-wrap">Product Code (Manual)</label>
+          <input type="number" id="prodManualCode" class="text-input" inputmode="numeric" pattern="[0-9]*" min="0" step="1" placeholder="Enter product code (optional)..." autocomplete="off" />
+        </div>
+
+        <div>
           <label for="prodBarcode" class="field-label no-wrap">Barcode / QR Code</label>
           <div class="auto-code-wrap">
             <input type="text" id="prodBarcode" class="text-input" placeholder="Optional barcode or QR code" autocomplete="off" />
@@ -3973,7 +4151,7 @@
         <div class="field-row-2">
           <div>
             <label for="prodPrice" class="field-label no-wrap">Price (₹) *</label>
-            <input type="number" id="prodPrice" class="text-input" min="0" step="0.01" value="0" required />
+            <input type="number" id="prodPrice" class="text-input" min="0" step="0.01" placeholder="Enter your price" style="text-transform:none;" required />
           </div>
           <div>
             <label for="prodStockQty" class="field-label no-wrap">Stock Qty *</label>
@@ -3988,7 +4166,7 @@
           </div>
           <div>
             <label for="prodMinStockQty" class="field-label no-wrap">Min Stock Qty *</label>
-            <input type="number" id="prodMinStockQty" class="text-input" min="0" step="1" value="3" placeholder="e.g., 2, 5, 10..." />
+            <input type="number" id="prodMinStockQty" class="text-input" min="0" step="1" value="1" placeholder="1" />
           </div>
         </div>
 
@@ -4337,6 +4515,7 @@
           backupGmailId: "",
           connectedBluetoothPrinter: "",
           paymentQrUpiId: "",
+          darkModeEnabled: false,
           termsAndConditions: []
         };
       }
@@ -4389,6 +4568,7 @@
           backupGmailId: typeof parsed.backupGmailId === "string" ? parsed.backupGmailId : "",
           connectedBluetoothPrinter: typeof parsed.connectedBluetoothPrinter === "string" ? parsed.connectedBluetoothPrinter : "",
           paymentQrUpiId: typeof parsed.paymentQrUpiId === "string" ? parsed.paymentQrUpiId.trim() : "",
+          darkModeEnabled: Boolean(parsed.darkModeEnabled),
           termsAndConditions: Array.isArray(parsed.termsAndConditions) ? parsed.termsAndConditions.map((x) => String(x).trim()).filter(Boolean) : []
         };
       }
@@ -4502,6 +4682,72 @@
       }
 
       let state = loadStateSync();
+      document.body.classList.toggle('dark-mode', Boolean(state.darkModeEnabled));
+
+    function syncDarkModeUI() {
+  const isDark = Boolean(state.darkModeEnabled);
+  document.body.classList.toggle("dark-mode", isDark);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", isDark ? "#0b1120" : "#ffffff");
+  }
+  const badgeEl = document.getElementById("darkModeStatusBadge");
+  const btnEl = document.getElementById("toggleDarkModeBtn");
+  const helperEl = document.getElementById("darkModeHelperText");
+  if (badgeEl) {
+    badgeEl.className = (isDark ? "warranty-badge-yes" : "warranty-badge-no") + " no-wrap";
+    badgeEl.textContent = isDark ? "ON" : "Off";
+  }
+  if (btnEl) {
+    btnEl.textContent = isDark ? "Turn OFF" : "Turn ON";
+    btnEl.className = (isDark ? "btn-secondary" : "btn-primary") + " no-wrap";
+  }
+  if (helperEl) {
+    helperEl.textContent = isDark
+      ? "Dark mode is currently active."
+      : "Light mode is currently active.";
+  }
+}
+
+const toggleDarkModeBtn = document.getElementById("toggleDarkModeBtn");
+if (toggleDarkModeBtn) {
+  toggleDarkModeBtn.addEventListener("click", () => {
+    state.darkModeEnabled = !Boolean(state.darkModeEnabled);
+    saveState();
+    syncDarkModeUI();
+    showToast(state.darkModeEnabled ? "Dark Mode ON" : "Dark Mode OFF");
+  });
+}
+
+function syncPaymentQrSettingsUI() {
+  const inp = document.getElementById("paymentQrUpiInput");
+  const statusEl = document.getElementById("paymentQrStatusText");
+  const upiVal = String(state.paymentQrUpiId || "").trim();
+  if (inp && document.activeElement !== inp) {
+    inp.value = upiVal;
+  }
+  if (statusEl) {
+    statusEl.textContent = upiVal
+      ? `Active Payment UPI: ${upiVal} (Amount auto-filled from bill)`
+      : "No Payment UPI ID set yet.";
+  }
+}
+
+const savePaymentQrBtn = document.getElementById("savePaymentQrUpiBtn");
+if (savePaymentQrBtn) {
+  savePaymentQrBtn.addEventListener("click", () => {
+    const inp = document.getElementById("paymentQrUpiInput");
+    const rawUpi = inp ? inp.value.trim() : "";
+    state.paymentQrUpiId = rawUpi;
+    saveState();
+    syncPaymentQrSettingsUI();
+syncDarkModeUI();
+    showToast(rawUpi ? `Payment QR UPI saved: ${rawUpi}` : "Payment QR UPI cleared");
+  });
+}
+
+syncPaymentQrSettingsUI();
+renderAll();
 
       (async function hydratePermanentStorage() {
         try {
@@ -4519,34 +4765,7 @@
               window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             }
           } catch (e) {}
-          function syncPaymentQrSettingsUI() {
-        const inp = document.getElementById("paymentQrUpiInput");
-        const statusEl = document.getElementById("paymentQrStatusText");
-        const upiVal = String(state.paymentQrUpiId || "").trim();
-        if (inp && document.activeElement !== inp) {
-          inp.value = upiVal;
-        }
-        if (statusEl) {
-          statusEl.textContent = upiVal
-            ? `Active Payment UPI: ${upiVal} (Amount auto-filled from bill)`
-            : "No Payment UPI ID set yet.";
-        }
-      }
-
-      const savePaymentQrBtn = document.getElementById("savePaymentQrUpiBtn");
-      if (savePaymentQrBtn) {
-        savePaymentQrBtn.addEventListener("click", () => {
-          const inp = document.getElementById("paymentQrUpiInput");
-          const rawUpi = inp ? inp.value.trim() : "";
-          state.paymentQrUpiId = rawUpi;
-          saveState();
-          syncPaymentQrSettingsUI();
-          showToast(rawUpi ? `Payment QR UPI saved: ${rawUpi}` : "Payment QR UPI cleared");
-        });
-      }
-
-      syncPaymentQrSettingsUI();
-      renderAll();
+          renderAll();
         } else if (isStateNonEmpty(state)) {
           await writeStateToIDB(state);
         }
@@ -4771,6 +4990,14 @@
         if (!isoDate || !isoDate.includes("-")) return isoDate || "";
         const [y, m, d] = isoDate.split("-");
         return `${d}-${m}-${y}`;
+      }
+
+      function getDisplayDateFromEntry(entry) {
+        if (!entry) return "";
+        if (entry.dateDisplay) return String(entry.dateDisplay);
+        if (entry.dateStr) return String(entry.dateStr);
+        if (entry.isoDate) return formatDisplayDate(entry.isoDate);
+        return "";
       }
 
       function parseFlexibleDate(isoOrDisplay) {
@@ -5605,40 +5832,151 @@
         return new Blob(chunks, { type: "application/pdf" });
       }
 
-      async function exportReportAsA4Pdf(fileName, reportHtml, bodyPrintClass, containerId) {
-        showToast("Generating Text A4 PDF Report...");
-        try {
-          const pdfBlob = buildVectorTextPdfBlob(reportHtml);
+      function uint8ToBase64Pdf(uint8Arr) {
+        let bin = "";
+        const chunk = 8192;
+        for (let i = 0; i < uint8Arr.length; i += chunk) {
+          const slice = uint8Arr.subarray(i, Math.min(uint8Arr.length, i + chunk));
+          bin += String.fromCharCode.apply(null, slice);
+        }
+        return btoa(bin);
+      }
 
-          if (window.MSAppNativeBridge && typeof window.MSAppNativeBridge.saveAndOpenPdfFile === "function") {
-            await window.MSAppNativeBridge.saveAndOpenPdfFile(fileName, pdfBlob);
-          } else {
-            const url = URL.createObjectURL(pdfBlob);
+      async function exportReportAsA4Pdf(fileName, reportHtml, bodyPrintClass, containerId) {
+        const cleanFileName = String(fileName || "Report.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
+        const finalPdfName = cleanFileName.toLowerCase().endsWith(".pdf") ? cleanFileName : cleanFileName + ".pdf";
+        showToast("Generating Text A4 PDF Report...");
+
+        let pdfBlob = null;
+        try {
+          pdfBlob = buildVectorTextPdfBlob(reportHtml);
+        } catch (e) {
+          const plainFallbackHtml = `<div><h2>MS ADVANCED MOBICARE</h2><div>KharddaSinga Badher Mukh Bazar, Near Swarupnagar Bridge, North 24 Parganas, WB - Ph: 9123360970 / 8013011282</div><div>TEXT REPORT</div><div>Printed: ${formatDisplayDate(getTodayIsoDate())}</div><table><thead><tr><th>#</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>${escapeHtml(String(reportHtml || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())}</td></tr></tbody></table></div>`;
+          pdfBlob = buildVectorTextPdfBlob(plainFallbackHtml);
+        }
+
+        if (!pdfBlob) {
+          showToast("Could not generate PDF on this device");
+          return;
+        }
+
+        // 1. Native Android / Cordova bridge
+        if (window.MSAppNativeBridge && typeof window.MSAppNativeBridge.saveAndOpenPdfFile === "function") {
+          try {
+            await window.MSAppNativeBridge.saveAndOpenPdfFile(finalPdfName, pdfBlob);
+            return;
+          } catch (bridgeErr) {}
+        }
+
+        // 2. Direct Cordova File + FileOpener2 / SocialSharing fallback if bridge didn't catch
+        const arrBuf = await pdfBlob.arrayBuffer();
+        const bytes = new Uint8Array(arrBuf);
+        const base64Pdf = uint8ToBase64Pdf(bytes);
+        const dataUri = "data:application/pdf;base64," + base64Pdf;
+
+        if (window.cordova && window.resolveLocalFileSystemURL && window.cordova.file) {
+          const dirs = [
+            window.cordova.file.externalCacheDirectory,
+            window.cordova.file.externalDataDirectory,
+            window.cordova.file.cacheDirectory,
+            window.cordova.file.dataDirectory
+          ].filter(Boolean);
+
+          for (const dirUrl of dirs) {
+            try {
+              const nativeFileUrl = await new Promise((resolve, reject) => {
+                window.resolveLocalFileSystemURL(dirUrl, (dirEntry) => {
+                  dirEntry.getFile(finalPdfName, { create: true, exclusive: false }, (fileEntry) => {
+                    fileEntry.createWriter((writer) => {
+                      writer.onwriteend = () => {
+                        resolve(typeof fileEntry.toNativeURL === "function" ? fileEntry.toNativeURL() : fileEntry.toURL());
+                      };
+                      writer.onerror = reject;
+                      writer.write(new Blob([bytes], { type: "application/pdf" }));
+                    }, reject);
+                  }, reject);
+                }, reject);
+              });
+
+              if (window.cordova.plugins && window.cordova.plugins.fileOpener2) {
+                try {
+                  await new Promise((resOpen, rejOpen) => {
+                    window.cordova.plugins.fileOpener2.open(nativeFileUrl, "application/pdf", {
+                      success: () => resOpen(true),
+                      error: (err) => rejOpen(err)
+                    });
+                  });
+                  showToast("Opened PDF: " + finalPdfName);
+                  return;
+                } catch (openerErr) {
+                  if (typeof window.cordova.plugins.fileOpener2.showOpenWithDialog === "function") {
+                    try {
+                      window.cordova.plugins.fileOpener2.showOpenWithDialog(nativeFileUrl, "application/pdf", {
+                        success: () => {},
+                        error: () => {}
+                      });
+                      return;
+                    } catch (dlgErr) {}
+                  }
+                }
+              }
+
+              if (window.plugins && window.plugins.socialsharing && typeof window.plugins.socialsharing.share === "function") {
+                window.plugins.socialsharing.share(null, finalPdfName, nativeFileUrl, null);
+                return;
+              }
+            } catch (dirWriteErr) {}
+          }
+        }
+
+        // 3. Web Share API with File object (works in modern Android WebView / Chrome)
+        if (navigator.share && typeof File !== "undefined") {
+          try {
+            const pdfFileObj = new File([bytes], finalPdfName, { type: "application/pdf" });
+            if (!navigator.canShare || navigator.canShare({ files: [pdfFileObj] })) {
+              await navigator.share({
+                title: finalPdfName,
+                files: [pdfFileObj]
+              });
+              showToast("PDF ready: " + finalPdfName);
+              return;
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") return;
+          }
+        }
+
+        // 4. Open PDF directly in new tab / download link + base64 data URI fallback
+        try {
+          const blobUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+          const win = window.open(blobUrl, "_blank");
+          if (!win) {
             const a = document.createElement("a");
-            a.href = url;
-            a.download = fileName;
+            a.href = blobUrl;
+            a.download = finalPdfName;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast(`PDF ready: ${fileName}`);
           }
-          return;
-        } catch (pdfErr) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+          showToast("PDF ready: " + finalPdfName);
+        } catch (dlErr) {
           try {
-            const plainFallbackHtml = `<div><h2>MS ADVANCED MOBICARE</h2><div>KharddaSinga Badher Mukh Bazar, Near Swarupnagar Bridge, North 24 Parganas, WB - Ph: 9123360970 / 8013011282</div><div>TEXT REPORT</div><div>Printed: ${formatDisplayDate(getTodayIsoDate())}</div><table><thead><tr><th>#</th><th>Details</th></tr></thead><tbody><tr><td>1</td><td>${escapeHtml(String(reportHtml || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())}</td></tr></tbody></table></div>`;
-            const fallbackBlob = buildVectorTextPdfBlob(plainFallbackHtml);
-            if (window.MSAppNativeBridge && typeof window.MSAppNativeBridge.saveAndOpenPdfFile === "function") {
-              await window.MSAppNativeBridge.saveAndOpenPdfFile(fileName, fallbackBlob);
-              return;
-            }
-          } catch (fbErr) {}
-          showToast("Could not generate PDF on this device");
+            const a2 = document.createElement("a");
+            a2.href = dataUri;
+            a2.download = finalPdfName;
+            document.body.appendChild(a2);
+            a2.click();
+            document.body.removeChild(a2);
+            showToast("PDF ready: " + finalPdfName);
+          } catch (e2) {
+            showToast("Could not open PDF on this device");
+          }
         }
       }
 
       let pendingConfirmResolve = null;
-      function requestConfirmation(messageText, titleText) {
+      function requestConfirmation(messageText, titleText, customHtml) {
         return new Promise((resolve) => {
           const modalEl = document.getElementById("universalConfirmModal");
           const titleEl = document.getElementById("universalConfirmTitle");
@@ -5660,7 +5998,11 @@
 
           pendingConfirmResolve = resolve;
           if (titleEl) titleEl.textContent = titleText || "Confirm Action";
-          msgEl.textContent = String(messageText || "Are you sure you want to continue?");
+          if (customHtml) {
+            msgEl.innerHTML = customHtml;
+          } else {
+            msgEl.textContent = String(messageText || "Are you sure you want to continue?");
+          }
           modalEl.classList.add("open");
           syncPlusButtonModalState();
 
@@ -5962,9 +6304,22 @@
 
       let pendingCameraStreamPromise = null;
 
+      function attachStreamToScannerVideo(stream) {
+        if (!stream) return;
+        scannerStream = stream;
+        if (scannerVideo.srcObject !== stream) {
+          scannerVideo.srcObject = stream;
+        }
+        scannerVideo.muted = true;
+        scannerVideo.playsInline = true;
+        const p = scannerVideo.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+
       function prewarmCameraStream() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
         if (scannerStream && scannerStream.active) {
+          attachStreamToScannerVideo(scannerStream);
           return Promise.resolve(scannerStream);
         }
         if (!pendingCameraStreamPromise) {
@@ -5972,13 +6327,14 @@
             .getUserMedia({
               video: {
                 facingMode: { ideal: "environment" },
-                width: { ideal: 960 },
-                height: { ideal: 540 }
+                width: { ideal: 640 },
+                height: { ideal: 480 }
               },
               audio: false
             })
             .then((stream) => {
               pendingCameraStreamPromise = null;
+              attachStreamToScannerVideo(stream);
               return stream;
             })
             .catch((err) => {
@@ -5989,14 +6345,16 @@
         return pendingCameraStreamPromise;
       }
 
-      // Pre-warm camera immediately on pointerdown/touchstart so camera frames appear with zero black delay
-      document.addEventListener("pointerdown", (ev) => {
+      // Pre-warm camera immediately on pointerdown/touchstart/mousedown so camera frames start before click completes
+      const handleInstantScanPrewarm = (ev) => {
         const scanTrigger = ev.target && ev.target.closest("#searchScanBtn, #addScanBtn, #warrantyScanCodeBtn, #saleProductScanBtn");
         if (scanTrigger) {
           unlockScannerBeepAudio();
           prewarmCameraStream()?.catch(() => {});
         }
-      }, true);
+      };
+      document.addEventListener("pointerdown", handleInstantScanPrewarm, true);
+      document.addEventListener("touchstart", handleInstantScanPrewarm, { capture: true, passive: true });
 
       async function openScannerModal(mode) {
         unlockScannerBeepAudio();
@@ -6013,8 +6371,13 @@
         }
         const statusEl = document.getElementById("scannerStatusText");
         statusEl.textContent = "Hold barcode or QR inside the 4-corner box";
+
+        // Open modal & attach any already-warmed stream immediately in the same synchronous tick
         scannerModal.classList.add("open");
         syncPlusButtonModalState();
+        if (scannerStream && scannerStream.active) {
+          attachStreamToScannerVideo(scannerStream);
+        }
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           statusEl.textContent = "Camera stream unavailable. Scan an image or type code below.";
@@ -6023,11 +6386,7 @@
 
         try {
           const stream = await prewarmCameraStream();
-          scannerStream = stream;
-          if (scannerVideo.srcObject !== stream) {
-            scannerVideo.srcObject = stream;
-          }
-          scannerVideo.play().catch(() => {});
+          attachStreamToScannerVideo(stream);
 
           if ("BarcodeDetector" in window) {
             const detector = new window.BarcodeDetector({
@@ -6097,7 +6456,7 @@
         let dragState = null;
 
         floatingPlusBtn.addEventListener("pointerdown", (e) => {
-          if (isMultiTouchGestureActive || (e.pointerType === "touch" && !e.isPrimary)) return;
+          if ((typeof isMultiTouchGestureActive !== "undefined" && isMultiTouchGestureActive) || (e.pointerType === "touch" && !e.isPrimary)) return;
           e.preventDefault();
           e.stopPropagation();
           const rect = floatingPlusBtn.getBoundingClientRect();
@@ -7864,15 +8223,19 @@
         else if (stockNum <= minLimit) stockClass = "stock-low";
 
         const itemNoHtml = item.itemNo
-          ? `<span class="item-no-pill no-wrap">#${highlightSearchText(item.itemNo, q)}</span>`
-          : `<span class="category-pill">${highlightSearchText(item.category, q)}</span>`;
-
-        const companyHtml = item.company
-          ? `<span class="company-pill no-wrap">${highlightSearchText(item.company, q)}</span>`
+          ? `<span class="no-wrap" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:9px;font-size:12px;font-weight:800;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;letter-spacing:0.02em;">#${highlightSearchText(item.itemNo, q)}</span>`
           : "";
 
-        const catHtml = item.itemNo
-          ? `<span class="category-pill">${highlightSearchText(item.category, q)}</span>`
+        const plainCodeHtml = item.productCode
+          ? `<span class="no-wrap" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:9px;font-size:12px;font-weight:800;background:#fffbeb;color:#92400e;border:1px solid #fde68a;letter-spacing:0.02em;">${highlightSearchText(item.productCode, q)}</span>`
+          : "";
+
+        const companyHtml = item.company
+          ? `<span class="no-wrap" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:9px;font-size:12px;font-weight:800;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;letter-spacing:0.02em;">${highlightSearchText(item.company, q)}</span>`
+          : "";
+
+        const catHtml = item.category
+          ? `<span style="display:inline-block;padding:3px 6px;border-radius:9px;font-size:11.5px;font-weight:800;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;letter-spacing:0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;flex:0 1 auto;">${highlightSearchText(item.category, q)}</span>`
           : "";
 
         const locationHtml = item.locationNo
@@ -7900,9 +8263,9 @@
               <div class="card-top-row">
                 ${itemNoHtml}
                 <div class="card-top-badges">
-                  <span class="price-pill no-wrap">${highlightSearchText(formatCurrency(priceNum), q)}</span>
+                  ${plainCodeHtml}
+                  <span class="no-wrap" style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:9px;font-size:12px;font-weight:800;background:#fdf2f8;color:#9d174d;border:1px solid #f9a8d4;letter-spacing:0.02em;">${highlightSearchText(formatCurrency(priceNum), q)}</span>
                   ${companyHtml}
-                  ${catHtml}
                 </div>
               </div>
               <div class="product-card-main-row">
@@ -7917,6 +8280,7 @@
                       <span>Sale</span>
                       <span class="qty-num">${saleNum}</span>
                     </span>
+                    ${catHtml}
                     ${locationHtml}
                   </div>
                 </div>
@@ -8090,7 +8454,7 @@
             if ((item.company || "") !== selectedCompany) return false;
           }
           if (!q) return true;
-          return `${item.itemNo || ""} ${item.name} ${item.category} ${item.company || ""} ${item.locationNo || ""} ${item.barcode || ""} ${item.price || ""}`
+          return `${item.itemNo || ""} ${item.productCode || ""} ${item.name} ${item.category} ${item.company || ""} ${item.locationNo || ""} ${item.barcode || ""} ${item.price || ""}`
             .toLowerCase()
             .includes(q);
         });
@@ -8405,11 +8769,12 @@
         const wMonths = hasWar ? (Number(item.warrantyMonths) || 0) : 0;
 
         const qrTargetValue = String(item.itemNo || item.id).trim();
-        const productQrSvg = renderQrSvg(qrTargetValue, 128);
+        const productQrSvg = renderQrSvg(qrTargetValue, 96);
         const showPhoto = categoryHasImage(item.category) && Boolean(item.imageData);
         const productPhotoHtml = showPhoto
           ? `<img src="${escapeHtml(item.imageData)}" class="detail-product-photo" alt="${escapeHtml(item.name)}" />`
           : "";
+        let detailAdjustDelta = 0;
 
         const minStockVal = getProductMinStock(item);
         const entryDateText = getProductEntryDateDisplay(item);
@@ -8417,9 +8782,28 @@
 
         document.getElementById("detailModalTitle").textContent = "Product Details";
         document.getElementById("productDetailBody").innerHTML = `
-          <div class="detail-qr-top-card">
-            <div class="detail-qr-frame">${productQrSvg}</div>
-            <div class="detail-qr-code-label">${item.itemNo ? `Item No: #${escapeHtml(item.itemNo)}` : `ID: ${escapeHtml(item.id)}`}</div>
+          <div style="display:flex;align-items:stretch;gap:10px;background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:16px;padding:10px;">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;flex-shrink:0;">
+              <div class="detail-qr-frame" style="padding:8px;">${productQrSvg}</div>
+              <div class="detail-qr-code-label" style="font-size:11.5px;">${item.itemNo ? `Item No: #${escapeHtml(item.itemNo)}` : `ID: ${escapeHtml(item.id)}`}</div>
+            </div>
+
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:13px;padding:10px 8px;box-shadow:var(--shadow-sm);">
+              <div style="text-align:center;">
+                <div class="detail-kv-label no-wrap" style="color:#4f46e5;">Adjust Stock</div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-top:2px;">Current: <strong id="detailCurrentStockLabel" style="color:#059669;">${Number(item.stockQty) || 0}</strong></div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:center;gap:9px;">
+                <button type="button" id="detailStockMinusBtn" aria-label="Decrease count" style="width:38px;height:38px;border-radius:11px;border:1.5px solid #fecdd3;background:#fff1f2;color:#e11d48;font-size:20px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:var(--shadow-sm);">-</button>
+
+                <div id="detailStockCircleCount" style="width:48px;height:48px;border-radius:50%;background:#ffffff;border:2.5px solid #4f46e5;color:#1e1b4b;font-size:16.5px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(79,70,229,0.14);flex-shrink:0;">0</div>
+
+                <button type="button" id="detailStockPlusBtn" aria-label="Increase count" style="width:38px;height:38px;border-radius:11px;border:1.5px solid #a7f3d0;background:#ecfdf5;color:#059669;font-size:20px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:var(--shadow-sm);">+</button>
+              </div>
+
+              <button type="button" id="detailStockAddBtn" class="btn-primary no-wrap" style="width:100%;padding:9px 10px;font-size:13px;font-weight:800;border-radius:10px;box-shadow:0 4px 12px rgba(79,70,229,0.22);">Add</button>
+            </div>
           </div>
 
           ${productPhotoHtml}
@@ -8441,7 +8825,7 @@
             </div>
             <div class="detail-kv-box">
               <div class="detail-kv-label">Stock Qty</div>
-              <div class="detail-kv-val" style="color:#059669;">${Number(item.stockQty) || 0}</div>
+              <div id="detailStockQtyBoxVal" class="detail-kv-val" style="color:#059669;">${Number(item.stockQty) || 0}</div>
             </div>
             <div class="detail-kv-box">
               <div class="detail-kv-label">Sale Qty</div>
@@ -8457,19 +8841,83 @@
               <div class="detail-kv-val">${wMonths > 0 ? `${wMonths} Months` : "No Warranty"}</div>
             </div>
             ${item.barcode ? `<div class="detail-kv-box"><div class="detail-kv-label">Barcode / QR</div><div class="detail-kv-val">${escapeHtml(item.barcode)}</div></div>` : ""}
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:12px;padding:10px 12px;margin-top:2px;">
-            <div style="text-align:left;min-width:0;">
+            <div class="detail-kv-box">
               <div class="detail-kv-label no-wrap">Entry Date</div>
-              <div class="detail-kv-val no-wrap" style="font-size:13.5px;color:#334155;">${escapeHtml(entryDateText)}</div>
+              <div class="detail-kv-val no-wrap" style="font-size:14px;color:#334155;">${escapeHtml(entryDateText)}</div>
             </div>
-            <div style="text-align:right;min-width:0;">
+            <div class="detail-kv-box">
               <div class="detail-kv-label no-wrap">Last Update</div>
-              <div class="detail-kv-val no-wrap" style="font-size:13.5px;color:#4f46e5;">${escapeHtml(lastUpdateText)}</div>
+              <div id="detailLastUpdateBoxVal" class="detail-kv-val no-wrap" style="font-size:14px;color:#4f46e5;">${escapeHtml(lastUpdateText)}</div>
             </div>
           </div>
         `;
+
+        const circleCountEl = document.getElementById("detailStockCircleCount");
+        const minusBtn = document.getElementById("detailStockMinusBtn");
+        const plusBtn = document.getElementById("detailStockPlusBtn");
+        const addBtn = document.getElementById("detailStockAddBtn");
+
+        function syncDetailCircleUI() {
+          if (!circleCountEl) return;
+          circleCountEl.textContent = detailAdjustDelta > 0 ? `+${detailAdjustDelta}` : String(detailAdjustDelta);
+          if (detailAdjustDelta > 0) {
+            circleCountEl.style.borderColor = "#059669";
+            circleCountEl.style.color = "#065f46";
+            circleCountEl.style.background = "#ecfdf5";
+          } else if (detailAdjustDelta < 0) {
+            circleCountEl.style.borderColor = "#e11d48";
+            circleCountEl.style.color = "#9f1239";
+            circleCountEl.style.background = "#fff1f2";
+          } else {
+            circleCountEl.style.borderColor = "#4f46e5";
+            circleCountEl.style.color = "#1e1b4b";
+            circleCountEl.style.background = "#ffffff";
+          }
+        }
+
+        if (plusBtn) {
+          plusBtn.addEventListener("click", () => {
+            detailAdjustDelta += 1;
+            syncDetailCircleUI();
+          });
+        }
+
+        if (minusBtn) {
+          minusBtn.addEventListener("click", () => {
+            const currentStk = Number(item.stockQty) || 0;
+            if (currentStk + (detailAdjustDelta - 1) < 0) {
+              showToast("Stock cannot be less than 0");
+              return;
+            }
+            detailAdjustDelta -= 1;
+            syncDetailCircleUI();
+          });
+        }
+
+        if (addBtn) {
+          addBtn.addEventListener("click", async () => {
+            if (detailAdjustDelta === 0) {
+              showToast("Tap + or - first to set stock quantity");
+              return;
+            }
+            const currentStk = Number(item.stockQty) || 0;
+            const newStk = Math.max(0, currentStk + detailAdjustDelta);
+            const changeLabel = detailAdjustDelta > 0 ? `+${detailAdjustDelta}` : `${detailAdjustDelta}`;
+            const confirmed = await requestConfirmation(
+              `Update stock for "${item.name}" by ${changeLabel} (${currentStk} → ${newStk})?`,
+              "Confirm Stock Update",
+              `Update stock for "${escapeHtml(item.name)}" by<div style="color:#e11d48;font-weight:900;font-size:20px;line-height:1.25;text-align:center;margin-top:6px;white-space:nowrap;">${escapeHtml(changeLabel)} (${currentStk} → ${newStk})</div>`
+            );
+            if (!confirmed) return;
+
+            item.stockQty = newStk;
+            item.updatedAt = Date.now();
+            saveState();
+            renderAll();
+            showToast(`Stock updated: ${currentStk} → ${newStk}`);
+            openProductDetails(item.id);
+          });
+        }
         productDetailModal.classList.add("open");
         syncPlusButtonModalState();
       }
@@ -8503,13 +8951,14 @@
           syncProductCompanyField(item.company || "");
           syncProductItemNoField(item.itemNo || "");
           syncProductLocationField(item.locationNo || "");
+          document.getElementById("prodManualCode").value = item.productCode || "";
           prodBarcodeInput.value = item.barcode || "";
           syncProductImageField(item.imageData || "");
           prodNameInput.value = formatSpecialProductName(item.name);
-          prodPriceInput.value = String(Number(item.price) || 0);
+          prodPriceInput.value = item.price ? String(Number(item.price)) : "";
           document.getElementById("prodStockQty").value = String(Number(item.stockQty) || 0);
           document.getElementById("prodSaleQty").value = String(Number(item.saleQty) || 0);
-          document.getElementById("prodMinStockQty").value = String(getProductMinStock(item));
+          document.getElementById("prodMinStockQty").value = "1";
           syncProductWarrantyField(item.warrantyMonths || 3);
         } else {
           const defaultCat =
@@ -8522,13 +8971,14 @@
           syncProductCompanyField(selectedCompany !== "ALL" ? selectedCompany : "");
           syncProductItemNoField("");
           syncProductLocationField("");
+          document.getElementById("prodManualCode").value = "";
           prodBarcodeInput.value = "";
           syncProductImageField("");
           prodNameInput.value = "";
-          prodPriceInput.value = "0";
+          prodPriceInput.value = "";
           document.getElementById("prodStockQty").value = "1";
           document.getElementById("prodSaleQty").value = "0";
-          document.getElementById("prodMinStockQty").value = "3";
+          document.getElementById("prodMinStockQty").value = "1";
           syncProductWarrantyField(3);
         }
         productModal.classList.add("open");
@@ -11721,6 +12171,7 @@
         state.lastBackupDateTime = `${datePart} ${timePart}`;
         saveState();
         syncSettingsPasswordUI();
+        syncDarkModeUI();
       }
 
       function syncSettingsPasswordUI() {
@@ -11757,14 +12208,14 @@
         }
       }
 
-      function renderAll() {
-        renderHome();
-        renderAllProducts();
-        renderCategoriesTab();
-        renderCartUI();
-        syncSettingsPasswordUI();
-        syncBluetoothPrinterUI();
-        syncTermsConditionsUI();
+            function renderAll() {
+        try { renderHome(); } catch (errRender) {}
+        try { renderAllProducts(); } catch (errRender) {}
+        try { renderCategoriesTab(); } catch (errRender) {}
+        try { renderCartUI(); } catch (errRender) {}
+        try { syncSettingsPasswordUI(); } catch (errRender) {}
+        try { syncBluetoothPrinterUI(); } catch (errRender) {}
+        try { syncTermsConditionsUI(); } catch (errRender) {}
       }
 
       const homeOpenDsrBtn = document.getElementById("homeOpenDsrBtn");
@@ -12041,12 +12492,19 @@
             const qty = Number(it.qty) || 1;
             const rate = Math.round(Number(it.unitPrice) || 0);
             const amt = rate * qty;
+            const wMonths = Number(it.warrantyMonths) || 0;
+            const warrantySubLine = wMonths > 0
+              ? `<div style="font-size:8.5px;line-height:1.2;color:#000000;margin-top:1px;">(${wMonths}M War.)</div>`
+              : "";
             return `
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:2px;padding:2px 0;font-size:9.5px;line-height:1.25;font-weight:400;">
-                <span style="flex:1.45;min-width:0;text-align:left;word-break:break-word;">${escapeHtml(it.name || "")}</span>
-                <span style="flex:0.55;text-align:center;white-space:nowrap;">${qty}</span>
-                <span style="flex:0.85;text-align:center;white-space:nowrap;">${rate}</span>
-                <span style="flex:0.95;text-align:center;white-space:nowrap;">${amt}</span>
+              <div style="padding:2px 0;font-size:9.5px;line-height:1.25;font-weight:400;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:2px;">
+                  <span style="flex:1.45;min-width:0;text-align:left;word-break:break-word;">${escapeHtml(it.name || "")}</span>
+                  <span style="flex:0.55;text-align:center;white-space:nowrap;">${qty}</span>
+                  <span style="flex:0.85;text-align:center;white-space:nowrap;">${rate}</span>
+                  <span style="flex:0.95;text-align:center;white-space:nowrap;">${amt}</span>
+                </div>
+                ${warrantySubLine}
               </div>
             `;
           })
@@ -12203,7 +12661,12 @@
           const qty = Number(it.qty) || 1;
           const rate = Math.round(Number(it.unitPrice) || 0);
           const amt = rate * qty;
+          const wMonths = Number(it.warrantyMonths) || 0;
           out += formatRow4ColCentered(it.name || "", qty, rate, amt);
+          if (wMonths > 0) {
+            out += `(${wMonths}M War.)
+`;
+          }
         });
 
         out += hyphenLine;
@@ -13013,6 +13476,8 @@
 
       let activeQuickStockProductId = null;
 
+      let quickStockPendingDelta = 0;
+
       function renderQuickStockModalContent(productId) {
         const item = state.products.find((p) => p.id === productId);
         const bodyEl = document.getElementById("quickStockModalBody");
@@ -13020,30 +13485,47 @@
 
         const hasWar = categoryHasWarranty(item.category);
         const wMonths = hasWar ? (Number(item.warrantyMonths) || 0) : 0;
-        const stockNum = Math.max(0, Number(item.stockQty) || 0);
+        const baseStockNum = Math.max(0, Number(item.stockQty) || 0);
+        const previewStockNum = Math.max(0, baseStockNum + quickStockPendingDelta);
         const saleNum = Math.max(0, Number(item.saleQty) || 0);
         const priceNum = Math.max(0, Number(item.price) || 0);
-        const rowVal = stockNum * priceNum;
+        const rowVal = previewStockNum * priceNum;
         const showPhoto = categoryHasImage(item.category) && Boolean(item.imageData);
         const photoHtml = showPhoto
           ? `<img src="${escapeHtml(item.imageData)}" class="detail-product-photo" style="max-width:170px;" alt="${escapeHtml(item.name)}" />`
           : "";
+
+        const deltaText = quickStockPendingDelta > 0 ? `+${quickStockPendingDelta}` : `${quickStockPendingDelta}`;
+        const deltaColor = quickStockPendingDelta > 0 ? "#059669" : "#e11d48";
+
+        const stockDisplayHtml = quickStockPendingDelta !== 0
+          ? `<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:2px;">
+               <span style="font-size:24px;font-weight:900;line-height:1.15;color:#64748b;">${baseStockNum}</span>
+               <span style="font-size:20px;font-weight:900;line-height:1.15;color:#4f46e5;">&rarr;</span>
+               <span id="quickStockLiveCountVal" style="font-size:26px;font-weight:900;line-height:1.15;color:#059669;">${previewStockNum}</span>
+               <span style="font-size:20px;font-weight:900;color:${deltaColor};white-space:nowrap;">(${escapeHtml(deltaText)})</span>
+             </div>`
+          : `<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:2px;">
+               <span id="quickStockLiveCountVal" style="font-size:26px;font-weight:900;line-height:1.15;color:#059669;">${baseStockNum}</span>
+             </div>`;
 
         bodyEl.innerHTML = `
           ${photoHtml}
           <h4 class="product-name word-wrap-clean" style="margin:0;font-weight:800;">${escapeHtml(item.name)}</h4>
 
           <div class="detail-kv-box" style="background:#eef2ff;border:1px solid #c7d2fe;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
-            <div>
+            <div style="min-width:0;">
               <div class="detail-kv-label">Current Stock Qty</div>
-              <div id="quickStockLiveCountVal" class="detail-kv-val" style="font-size:26px;color:#059669;">${stockNum}</div>
-              <div class="live-match-sub">Stock Value: <strong>${formatCurrency(rowVal)}</strong></div>
+              ${stockDisplayHtml}
+              <div class="live-match-sub" style="margin-top:3px;">Stock Value: <strong>${formatCurrency(rowVal)}</strong></div>
             </div>
             <div style="display:inline-flex;align-items:center;gap:10px;" class="no-wrap">
               <button type="button" id="quickStockMinusBtn" class="btn-danger no-wrap" style="width:46px;height:46px;font-size:22px;font-weight:900;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" aria-label="Decrease Stock">&minus;</button>
               <button type="button" id="quickStockPlusBtn" class="btn-success no-wrap" style="width:46px;height:46px;font-size:22px;font-weight:900;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" aria-label="Increase Stock">+</button>
             </div>
           </div>
+
+          <button type="button" id="quickStockUpdateBtn" class="btn-primary no-wrap" style="width:100%;padding:11px 14px;font-size:14px;font-weight:900;border-radius:12px;">Update Stock</button>
 
           <div class="detail-kv-grid">
             ${item.itemNo ? `<div class="detail-kv-box"><div class="detail-kv-label">Item No.</div><div class="detail-kv-val">#${escapeHtml(item.itemNo)}</div></div>` : ""}
@@ -13059,39 +13541,68 @@
 
         const minusBtn = document.getElementById("quickStockMinusBtn");
         const plusBtn = document.getElementById("quickStockPlusBtn");
+        const updateBtn = document.getElementById("quickStockUpdateBtn");
 
         const adjustBy = (delta) => {
           const target = state.products.find((p) => p.id === productId);
           if (!target) return;
-          const nextStock = Math.max(0, (Number(target.stockQty) || 0) + delta);
-          if (delta < 0 && (Number(target.stockQty) || 0) <= 0) {
-            showToast("Stock is already 0");
+          const currentBase = Math.max(0, Number(target.stockQty) || 0);
+          const nextPreview = currentBase + quickStockPendingDelta + delta;
+          if (nextPreview < 0) {
+            showToast("Stock cannot be less than 0");
             return;
           }
-          target.stockQty = nextStock;
-          target.updatedAt = Date.now();
-          saveState();
-          renderAll();
-          if (document.getElementById("totalProductValueFullPage").classList.contains("open")) {
-            renderTotalProductValueFullPage();
-          }
-          updateProductLiveMatches();
+          quickStockPendingDelta += delta;
           renderQuickStockModalContent(productId);
-          showToast(`Stock updated: ${nextStock}`);
         };
 
         if (minusBtn) minusBtn.addEventListener("click", () => adjustBy(-1));
         if (plusBtn) plusBtn.addEventListener("click", () => adjustBy(1));
+
+        if (updateBtn) {
+          updateBtn.addEventListener("click", async () => {
+            if (quickStockPendingDelta === 0) {
+              showToast("Tap + or - first to change stock");
+              return;
+            }
+            const target = state.products.find((p) => p.id === productId);
+            if (!target) return;
+            const currentBase = Math.max(0, Number(target.stockQty) || 0);
+            const finalStock = Math.max(0, currentBase + quickStockPendingDelta);
+            const deltaLbl = quickStockPendingDelta > 0 ? `+${quickStockPendingDelta}` : `${quickStockPendingDelta}`;
+
+            const confirmed = await requestConfirmation(
+              `Update stock for "${target.name}" from ${currentBase} to ${finalStock} (${deltaLbl})?`,
+              "Confirm Stock Update",
+              `Update stock for "${escapeHtml(target.name)}"<div style="color:#e11d48;font-weight:900;font-size:20px;line-height:1.25;text-align:center;margin-top:6px;white-space:nowrap;">${currentBase} &rarr; ${finalStock} (${escapeHtml(deltaLbl)})</div>`
+            );
+            if (!confirmed) return;
+
+            target.stockQty = finalStock;
+            target.updatedAt = Date.now();
+            quickStockPendingDelta = 0;
+            saveState();
+            renderAll();
+            if (document.getElementById("totalProductValueFullPage").classList.contains("open")) {
+              renderTotalProductValueFullPage();
+            }
+            updateProductLiveMatches();
+            renderQuickStockModalContent(productId);
+            showToast(`Stock updated: ${currentBase} → ${finalStock}`);
+          });
+        }
       }
 
       function openQuickStockModal(productId) {
         activeQuickStockProductId = productId;
+        quickStockPendingDelta = 0;
         renderQuickStockModalContent(productId);
         document.getElementById("quickStockAdjustModal").classList.add("open");
         syncPlusButtonModalState();
       }
 
       function closeQuickStockModal() {
+        quickStockPendingDelta = 0;
         document.getElementById("quickStockAdjustModal").classList.remove("open");
         activeQuickStockProductId = null;
         syncPlusButtonModalState();
@@ -13299,6 +13810,7 @@
         let itemNo = itemNoRequired ? prodItemNoInput.value.trim() : "";
         const locRequired = categoryHasLocation(category);
         const locationNo = locRequired ? prodLocationInput.value.trim() : "";
+        const productCode = document.getElementById("prodManualCode").value.trim().toUpperCase();
         const barcode = prodBarcodeInput.value.trim();
         const imageData = categoryHasImage(category) ? (currentDraftProductImageData || "") : "";
         const name = formatSpecialProductName(prodNameInput.value.trim());
@@ -13334,6 +13846,7 @@
             state.products[idx] = {
               ...prevItem,
               itemNo,
+              productCode,
               locationNo,
               barcode,
               imageData,
@@ -13357,6 +13870,7 @@
           state.products.unshift({
             id: "p_" + nowCreatedMs + "_" + Math.random().toString(36).slice(2, 6),
             itemNo,
+            productCode,
             locationNo,
             barcode,
             imageData,
@@ -14067,6 +14581,20 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
         });
       }
 
+      // Global defensive delegation safety for any tab, drawer, modal, or close button
+      document.addEventListener("click", (ev) => {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+
+        const tabBtn = t.closest(".nav-btn[data-tab]");
+        if (tabBtn) {
+          const tabVal = tabBtn.getAttribute("data-tab");
+          if (tabVal) {
+            switchTab(tabVal);
+          }
+        }
+      }, false);
+
       renderAll();
 
       // --- Firebase Single-Account Auth & Real-Time Firestore Sync ---
@@ -14275,7 +14803,8 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
         (async function bootFirebaseAuthAndSync() {
           const loaded = await loadFirebaseScriptsIfNeeded();
           if (!loaded) {
-            showLoginScreen();
+            if (loginOverlay) loginOverlay.style.display = "none";
+            if (activeUserBadge) activeUserBadge.textContent = "Offline / Local Mode";
             return;
           }
           if (!firebase.apps.length) {
@@ -14297,7 +14826,8 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
                 unsubscribeDoc();
                 unsubscribeDoc = null;
               }
-              showLoginScreen();
+              if (loginOverlay) loginOverlay.style.display = "none";
+              if (activeUserBadge) activeUserBadge.textContent = "Local / Not signed in";
             }
           });
         })();
@@ -14496,6 +15026,17 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
                 }
                 resolveOpen(true);
               };
+
+              try {
+                if (window.cordova && window.cordova.plugins && window.cordova.plugins.intentShim && typeof window.cordova.plugins.intentShim.startActivity === "function") {
+                  window.cordova.plugins.intentShim.startActivity({
+                    action: window.cordova.plugins.intentShim.ACTION_VIEW,
+                    url: nativeUrl,
+                    type: "application/pdf",
+                    flags: 1
+                  }, () => resolveOpen(true), () => {});
+                }
+              } catch (intentErr) {}
 
               try {
                 if (window.cordova.plugins && window.cordova.plugins.fileOpener2) {
@@ -14724,10 +15265,7 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
       function printEscPosText(plainText) {
         if (!window.bluetoothSerial || !window.MSAppNativeBridge.connectedMac) return false;
         const mac = window.MSAppNativeBridge.connectedMac;
-        const payload = "@" + String(plainText || "") + "
-
-
-VA ";
+        const payload = "\x1B@" + String(plainText || "") + "\n\n\n\x1D\x56\x41\x03";
 
         const sendRaw = () => {
           window.bluetoothSerial.write(
