@@ -2602,7 +2602,7 @@
       width: 100%;
       border-radius: 14px;
       overflow: hidden;
-      background: #1e293b;
+      background: #f1f5f9;
       aspect-ratio: 3 / 4;
       max-height: 340px;
       position: relative;
@@ -2615,7 +2615,24 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      background: transparent;
+      background: #f1f5f9;
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+    }
+
+    .scanner-video-box video.ready {
+      opacity: 1;
+    }
+
+    .scanner-video-box video::-webkit-media-controls,
+    .scanner-video-box video::-webkit-media-controls-start-playback-button,
+    .scanner-video-box video::-webkit-media-controls-panel,
+    .scanner-video-box video::-webkit-media-controls-play-button,
+    .scanner-video-box video::-webkit-media-controls-overlay-play-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     .scanner-reticle-overlay {
@@ -2875,12 +2892,66 @@
       background: #ffffff !important;
       color: #0f172a !important;
     }
+
+    /* Google-style Circular Login Loading Spinner */
+    @keyframes googleSpinnerRotate {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes googleSpinnerDash {
+      0% {
+        stroke-dasharray: 1, 150;
+        stroke-dashoffset: 0;
+      }
+      50% {
+        stroke-dasharray: 90, 150;
+        stroke-dashoffset: -35;
+      }
+      100% {
+        stroke-dasharray: 90, 150;
+        stroke-dashoffset: -124;
+      }
+    }
+
+    .google-login-spinner {
+      width: 22px;
+      height: 22px;
+      animation: googleSpinnerRotate 1.4s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .google-login-spinner circle {
+      stroke: #ffffff;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      fill: none;
+      animation: googleSpinnerDash 1.4s ease-in-out infinite;
+    }
+
+    .google-login-spinner.large-overlay {
+      width: 44px;
+      height: 44px;
+    }
+
+    .google-login-spinner.large-overlay circle {
+      stroke: #4f46e5;
+      stroke-width: 3.6;
+    }
+
 </style>
 </head>
 <body>
   <!-- Single Account Login Screen (No Sign Up) -->
-  <div id="firebaseLoginOverlay" style="display:none;position:fixed;inset:0;z-index:120;background:#f8fafc;padding:18px;align-items:center;justify-content:center;">
-    <div style="width:100%;max-width:400px;background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;padding:20px;box-shadow:0 12px 28px rgba(15,23,42,0.12);">
+  <div id="firebaseLoginOverlay" style="display:flex;position:fixed;inset:0;z-index:120;background:#f8fafc;padding:18px;align-items:center;justify-content:center;">
+    <div style="position:relative;overflow:hidden;width:100%;max-width:400px;background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;padding:20px;box-shadow:0 12px 28px rgba(15,23,42,0.12);">
+      <div id="fbLoginLoadingCover" style="display:none;position:absolute;inset:0;z-index:10;background:rgba(255,255,255,0.86);backdrop-filter:blur(2px);flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+        <svg class="google-login-spinner large-overlay" viewBox="0 0 50 50" aria-hidden="true">
+          <circle cx="25" cy="25" r="20"></circle>
+        </svg>
+        <div style="font-size:13.5px;font-weight:800;color:#1e1b4b;">Logging in...</div>
+      </div>
       <h2 style="margin:0 0 4px 0;font-size:19px;font-weight:900;color:#0f172a;">MS ADVANCED MOBICARE</h2>
       <p style="margin:0 0 14px 0;font-size:12.5px;color:#64748b;font-weight:600;">Login with your authorized account</p>
       <form id="firebaseLoginForm" style="display:flex;flex-direction:column;gap:10px;">
@@ -2905,7 +2976,12 @@
           </div>
         </div>
         <div id="fbLoginErrorMsg" style="color:#e11d48;font-size:12.5px;font-weight:700;min-height:18px;"></div>
-        <button type="submit" class="btn-primary no-wrap" style="width:100%;padding:11px 14px;font-size:14px;">Login</button>
+        <button type="submit" id="fbLoginSubmitBtn" class="btn-primary no-wrap" style="width:100%;padding:11px 14px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+          <svg id="fbLoginBtnSpinner" class="google-login-spinner" viewBox="0 0 50 50" aria-hidden="true" style="display:none;">
+            <circle cx="25" cy="25" r="20"></circle>
+          </svg>
+          <span id="fbLoginBtnText">Login</span>
+        </button>
       </form>
     </div>
   </div>
@@ -3784,7 +3860,7 @@
       </div>
       <div class="modal-body">
         <div class="scanner-video-box" id="scannerVideoBox">
-          <video id="scannerVideo" playsinline muted autoplay></video>
+          <video id="scannerVideo" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" playsinline webkit-playsinline muted autoplay disablePictureInPicture disableRemotePlayback></video>
           <div class="scanner-reticle-overlay">
             <div class="scanner-focus-box" id="scannerFocusBox">
               <span class="scanner-corner tl"></span>
@@ -4684,13 +4760,56 @@
       let state = loadStateSync();
       document.body.classList.toggle('dark-mode', Boolean(state.darkModeEnabled));
 
+    function applyDynamicSystemStatusBar(isDarkOverride) {
+  const isDark = isDarkOverride !== undefined ? Boolean(isDarkOverride) : Boolean(state && state.darkModeEnabled);
+  const bgHex = isDark ? "#0b1120" : "#ffffff";
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", bgHex);
+  }
+  const msNavMeta = document.querySelector('meta[name="msapplication-navbutton-color"]');
+  if (msNavMeta) {
+    msNavMeta.setAttribute("content", bgHex);
+  }
+  const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (appleMeta) {
+    appleMeta.setAttribute("content", isDark ? "black-translucent" : "default");
+  }
+  if (window.StatusBar) {
+    try {
+      if (typeof window.StatusBar.show === "function") {
+        window.StatusBar.show();
+      }
+      if (typeof window.StatusBar.overlaysWebView === "function") {
+        window.StatusBar.overlaysWebView(false);
+      }
+      if (typeof window.StatusBar.backgroundColorByHexString === "function") {
+        window.StatusBar.backgroundColorByHexString(bgHex);
+      }
+      if (isDark) {
+        if (typeof window.StatusBar.styleLightContent === "function") {
+          window.StatusBar.styleLightContent();
+        }
+      } else {
+        if (typeof window.StatusBar.styleDefault === "function") {
+          window.StatusBar.styleDefault();
+        }
+      }
+    } catch (e) {}
+  }
+  if (window.NavigationBar && typeof window.NavigationBar.backgroundColorByHexString === "function") {
+    try {
+      window.NavigationBar.backgroundColorByHexString(bgHex, !isDark);
+    } catch (e) {}
+  }
+}
+
+window.applyDynamicSystemStatusBar = applyDynamicSystemStatusBar;
+
     function syncDarkModeUI() {
   const isDark = Boolean(state.darkModeEnabled);
   document.body.classList.toggle("dark-mode", isDark);
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) {
-    themeMeta.setAttribute("content", isDark ? "#0b1120" : "#ffffff");
-  }
+  applyDynamicSystemStatusBar(isDark);
   const badgeEl = document.getElementById("darkModeStatusBadge");
   const btnEl = document.getElementById("toggleDarkModeBtn");
   const helperEl = document.getElementById("darkModeHelperText");
@@ -4772,7 +4891,14 @@ renderAll();
       })();
 
       window.addEventListener("beforeunload", () => {
+        stopCameraScanner(true);
         saveState();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopCameraScanner(true);
+        }
       });
 
       let cart = [];
@@ -4833,7 +4959,8 @@ renderAll();
             const yyyy = dt.getFullYear();
             const mm = String(dt.getMonth() + 1).padStart(2, "0");
             const dd = String(dt.getDate()).padStart(2, "0");
-            return `${dd}-${mm}-${yyyy}`;
+            const tm = formatCurrentTimeWithSeconds(dt);
+            return `${dd}-${mm}-${yyyy}<br/><span style="font-size:11.5px;color:#4f46e5;">${tm}</span>`;
           }
         }
         const str = String(rawTs).trim();
@@ -4844,10 +4971,11 @@ renderAll();
             const yyyy = dt.getFullYear();
             const mm = String(dt.getMonth() + 1).padStart(2, "0");
             const dd = String(dt.getDate()).padStart(2, "0");
-            return `${dd}-${mm}-${yyyy}`;
+            const tm = formatCurrentTimeWithSeconds(dt);
+            return `${dd}-${mm}-${yyyy}<br/><span style="font-size:11.5px;color:#4f46e5;">${tm}</span>`;
           }
         }
-        return formatDisplayDate(str);
+        return escapeHtml(formatDisplayDate(str));
       }
 
       function getProductEntryDateDisplay(item) {
@@ -5439,49 +5567,117 @@ renderAll();
           .replace(/\)/g, "\\)");
       }
 
+      // Accurate Type1 Helvetica / Helvetica-Bold character width table (in 1/1000 em units)
+      const HELV_WIDTHS = {
+        " ": 278, "!": 278, '"': 355, "#": 556, "$": 556, "%": 889, "&": 667, "'": 191,
+        "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278,
+        "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556,
+        "8": 556, "9": 556, ":": 278, ";": 278, "<": 584, "=": 584, ">": 584, "?": 556,
+        "@": 1015, "A": 667, "B": 667, "C": 722, "D": 722, "E": 667, "F": 611, "G": 778,
+        "H": 722, "I": 278, "J": 500, "K": 667, "L": 556, "M": 833, "N": 722, "O": 778,
+        "P": 667, "Q": 778, "R": 722, "S": 667, "T": 611, "U": 722, "V": 667, "W": 944,
+        "X": 667, "Y": 667, "Z": 611, "[": 278, "\\": 278, "]": 278, "^": 469, "_": 556,
+        "`": 333, "a": 556, "b": 556, "c": 500, "d": 556, "e": 556, "f": 278, "g": 556,
+        "h": 556, "i": 222, "j": 222, "k": 500, "l": 222, "m": 833, "n": 556, "o": 556,
+        "p": 556, "q": 556, "r": 333, "s": 500, "t": 278, "u": 556, "v": 500, "w": 722,
+        "x": 500, "y": 500, "z": 500, "{": 334, "|": 260, "}": 334, "~": 584
+      };
+
+      function normalizePlainPdfStr(rawStr) {
+        return String(rawStr ?? "")
+          .replace(/\u20B9/g, "Rs. ")
+          .replace(/\u00B7/g, " - ")
+          .replace(/\u2013/g, "-")
+          .replace(/\u2014/g, "-")
+          .replace(/\u2022/g, "* ")
+          .replace(/[^\x20-\x7E]/g, " ");
+      }
+
       function estimateAsciiTextWidth(str, fontSize, isBold) {
-        const clean = escapePdfText(str);
-        const factor = isBold ? 0.54 : 0.49;
-        return clean.length * fontSize * factor;
+        const clean = normalizePlainPdfStr(str);
+        let units = 0;
+        for (let i = 0; i < clean.length; i++) {
+          units += HELV_WIDTHS[clean[i]] || 560;
+        }
+        const boldFactor = isBold ? 1.07 : 1.01;
+        return (units / 1000) * fontSize * boldFactor;
       }
 
       function wrapVectorPdfLines(text, fontSize, maxWidth, isBold) {
         const clean = String(text ?? "").replace(/\s+/g, " ").trim();
         if (!clean) return [""];
+        const safeMaxW = Math.max(18, maxWidth);
         const words = clean.split(" ");
         const lines = [];
-        let current = words[0];
+        let current = "";
 
-        for (let i = 1; i < words.length; i++) {
-          const candidate = current + " " + words[i];
-          if (estimateAsciiTextWidth(candidate, fontSize, isBold) <= maxWidth) {
-            current = candidate;
-          } else {
-            lines.push(current);
-            current = words[i];
+        const splitLongWord = (word) => {
+          const pieces = [];
+          let chunk = "";
+          for (let c = 0; c < word.length; c++) {
+            const nextChunk = chunk + word[c];
+            if (estimateAsciiTextWidth(nextChunk, fontSize, isBold) <= safeMaxW || chunk.length === 0) {
+              chunk = nextChunk;
+            } else {
+              pieces.push(chunk);
+              chunk = word[c];
+            }
           }
-        }
-        lines.push(current);
+          if (chunk) pieces.push(chunk);
+          return pieces;
+        };
 
-        const finalLines = [];
-        lines.forEach((ln) => {
-          if (estimateAsciiTextWidth(ln, fontSize, isBold) <= maxWidth || ln.length <= 2) {
-            finalLines.push(ln);
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          if (!current) {
+            if (estimateAsciiTextWidth(w, fontSize, isBold) <= safeMaxW) {
+              current = w;
+            } else {
+              const parts = splitLongWord(w);
+              for (let p = 0; p < parts.length - 1; p++) lines.push(parts[p]);
+              current = parts[parts.length - 1];
+            }
           } else {
-            let chunk = "";
-            for (let c = 0; c < ln.length; c++) {
-              const nextChunk = chunk + ln[c];
-              if (estimateAsciiTextWidth(nextChunk, fontSize, isBold) <= maxWidth || chunk.length === 0) {
-                chunk = nextChunk;
+            const candidate = current + " " + w;
+            if (estimateAsciiTextWidth(candidate, fontSize, isBold) <= safeMaxW) {
+              current = candidate;
+            } else {
+              lines.push(current);
+              if (estimateAsciiTextWidth(w, fontSize, isBold) <= safeMaxW) {
+                current = w;
               } else {
-                finalLines.push(chunk);
-                chunk = ln[c];
+                const parts = splitLongWord(w);
+                for (let p = 0; p < parts.length - 1; p++) lines.push(parts[p]);
+                current = parts[parts.length - 1];
               }
             }
-            if (chunk) finalLines.push(chunk);
           }
+        }
+        if (current) lines.push(current);
+        return lines.length > 0 ? lines : [""];
+      }
+
+      function computeSmartReportColWidths(headers, innerW) {
+        const count = Math.max(1, headers.length);
+        const rawWeights = headers.map((h, idx) => {
+          const low = String(h || "").toLowerCase().trim();
+          if (low === "#" || idx === 0) return 0.045;
+          if (low === "qty") return 0.062;
+          if (low.includes("bill") && low.includes("date")) return 0.185;
+          if (low.includes("bill")) return 0.175;
+          if (low.includes("customer")) return 0.165;
+          if (low === "code") return 0.145;
+          if (low === "category") return 0.155;
+          if (low.includes("product") || low.includes("item")) return 0.245;
+          if (low.includes("paid") && low.includes("due")) return 0.185;
+          if (low.includes("price") && low.includes("disc")) return 0.165;
+          if (low.includes("total") && low.includes("paid")) return 0.185;
+          if (low.includes("net") || low.includes("total") || low.includes("value")) return 0.115;
+          if (low.includes("rate")) return 0.105;
+          return 1 / count;
         });
-        return finalLines.length > 0 ? finalLines : [""];
+        const totalWeight = rawWeights.reduce((a, b) => a + b, 0) || 1;
+        return rawWeights.map((w) => (w / totalWeight) * innerW);
       }
 
       function buildVectorTextPdfBlob(reportHtml) {
@@ -5499,7 +5695,7 @@ renderAll();
         const titleBadgeDiv = allDivs.find((d) => /REPORT/i.test(d.textContent) && d.children.length === 0);
         const reportTitle = titleBadgeDiv ? titleBadgeDiv.textContent.trim() : "A4 REPORT";
 
-        const printedDiv = allDivs.find((d) => d.textContent.includes("Printed:") && d.children.length === 0);
+        const printedDiv = allDivs.find((d) => (d.textContent.includes("Printed:") || d.textContent.includes("Date:")) && d.children.length === 0 && d !== addrDiv);
         const printedLine = printedDiv ? printedDiv.textContent.trim() : `Printed: ${formatDisplayDate(getTodayIsoDate())}`;
 
         const filterBox = allDivs.find(
@@ -5549,24 +5745,13 @@ renderAll();
         // Standard A4 Portrait in PDF points (595.28 x 841.89 pt), top-left origin converted to bottom-up PDF coordinates
         const pageW = 595.28;
         const pageH = 841.89;
-        const marginX = 32;
-        const marginTop = 34;
-        const marginBottom = 38;
+        const marginX = 28;
+        const marginTop = 32;
+        const marginBottom = 36;
         const innerW = pageW - marginX * 2;
         const toPdfY = (topDownY) => (pageH - topDownY).toFixed(2);
 
-        const colCount = Math.max(1, headers.length);
-        const colWidths = headers.map((h, idx) => {
-          const low = h.toLowerCase();
-          if (low === "#" || idx === 0) return innerW * 0.06;
-          if (low.includes("product") || low.includes("item")) return innerW * 0.31;
-          if (low.includes("bill") || low.includes("customer")) return innerW * 0.21;
-          return (innerW * 0.42) / Math.max(1, colCount - 3);
-        });
-        const widthSum = colWidths.reduce((a, b) => a + b, 0);
-        if (colWidths.length > 1) {
-          colWidths[1] += innerW - widthSum;
-        }
+        const colWidths = computeSmartReportColWidths(headers, innerW);
 
         const pageStreams = [];
         let curOps = [];
@@ -5577,7 +5762,7 @@ renderAll();
           const escaped = escapePdfText(txt);
           if (!escaped.trim()) return;
           const fontKey = isBold ? "/F2" : "/F1";
-          const w = estimateAsciiTextWidth(escaped, size, isBold);
+          const w = estimateAsciiTextWidth(txt, size, isBold);
           let drawX = x;
           if (align === "right") drawX = x - w;
           else if (align === "center") drawX = x - w / 2;
@@ -5588,6 +5773,27 @@ renderAll();
           ops.push(`${drawX.toFixed(2)} ${toPdfY(topY)} Td`);
           ops.push(`(${escaped}) Tj`);
           ops.push("ET");
+        };
+
+        // Clipped cell text so no character can ever bleed across column borders
+        const addClippedText = (ops, txt, clipX, clipTopY, clipW, clipH, drawX, topY, size, isBold, r, g, b, align) => {
+          const escaped = escapePdfText(txt);
+          if (!escaped.trim()) return;
+          const fontKey = isBold ? "/F2" : "/F1";
+          const w = estimateAsciiTextWidth(txt, size, isBold);
+          let finalX = drawX;
+          if (align === "right") finalX = drawX - w;
+          else if (align === "center") finalX = drawX - w / 2;
+
+          ops.push("q");
+          ops.push(`${clipX.toFixed(2)} ${toPdfY(clipTopY + clipH)} ${clipW.toFixed(2)} ${clipH.toFixed(2)} re W n`);
+          ops.push("BT");
+          ops.push(`${fontKey} ${size} Tf`);
+          ops.push(`${(r ?? 0.06).toFixed(2)} ${(g ?? 0.09).toFixed(2)} ${(b ?? 0.16).toFixed(2)} rg`);
+          ops.push(`${finalX.toFixed(2)} ${toPdfY(topY)} Td`);
+          ops.push(`(${escaped}) Tj`);
+          ops.push("ET");
+          ops.push("Q");
         };
 
         const addLine = (ops, x1, y1, x2, y2, widthPt, r, g, b) => {
@@ -5615,26 +5821,39 @@ renderAll();
         };
 
         const drawTableHeaderVector = (ops, yTop) => {
-          const hRow = 24;
-          addRect(ops, marginX, yTop, innerW, hRow, [0.94, 0.96, 0.98], [0.58, 0.64, 0.72], 0.8);
+          const headerFontSize = 8.4;
+          const wrappedHeaders = headers.map((hText, idx) => {
+            const cw = Math.max(16, (colWidths[idx] || 60) - 8);
+            return wrapVectorPdfLines(hText, headerFontSize, cw, true);
+          });
+          const maxHeaderLines = Math.max(1, ...wrappedHeaders.map((arr) => arr.length));
+          const hRow = Math.max(24, maxHeaderLines * 11 + 10);
+
+          addRect(ops, marginX, yTop, innerW, hRow, [0.93, 0.95, 0.98], [0.58, 0.64, 0.72], 0.8);
           let x = marginX;
-          headers.forEach((hText, idx) => {
-            const cw = colWidths[idx] || 80;
+          wrappedHeaders.forEach((hLines, idx) => {
+            const cw = colWidths[idx] || 60;
+            const hText = headers[idx] || "";
             if (idx > 0) {
               addLine(ops, x, yTop, x, yTop + hRow, 0.7, 0.58, 0.64, 0.72);
             }
-            const isCenter = idx === 0 || /qty/i.test(hText);
+            const isCenter = idx === 0 || /^qty$/i.test(hText.trim());
             const isRight =
               /rate|price|amount|total|paid|due|value|disc/i.test(hText) &&
               !/product|item|bill|customer/i.test(hText);
-            const textY = yTop + 16;
-            if (isCenter) {
-              addText(ops, hText, x + cw / 2, textY, 9.2, true, 0.06, 0.09, 0.16, "center");
-            } else if (isRight) {
-              addText(ops, hText, x + cw - 5, textY, 9.2, true, 0.06, 0.09, 0.16, "right");
-            } else {
-              addText(ops, hText, x + 5, textY, 9.2, true, 0.06, 0.09, 0.16, "left");
-            }
+
+            const blockH = hLines.length * 10.8;
+            let textY = yTop + (hRow - blockH) / 2 + 8.5;
+            hLines.forEach((hl) => {
+              if (isCenter) {
+                addClippedText(ops, hl, x + 1, yTop + 1, cw - 2, hRow - 2, x + cw / 2, textY, headerFontSize, true, 0.06, 0.09, 0.16, "center");
+              } else if (isRight) {
+                addClippedText(ops, hl, x + 1, yTop + 1, cw - 2, hRow - 2, x + cw - 4, textY, headerFontSize, true, 0.06, 0.09, 0.16, "right");
+              } else {
+                addClippedText(ops, hl, x + 1, yTop + 1, cw - 2, hRow - 2, x + 4, textY, headerFontSize, true, 0.06, 0.09, 0.16, "left");
+              }
+              textY += 10.8;
+            });
             x += cw;
           });
           return yTop + hRow;
@@ -5643,27 +5862,27 @@ renderAll();
         const startPage = (pNo) => {
           const ops = [];
           addText(ops, shopTitle, marginX, marginTop + 14, 15, true, 0.06, 0.09, 0.16, "left");
-          addText(ops, reportTitle, pageW - marginX, marginTop + 12, 11.5, true, 0.12, 0.11, 0.30, "right");
-          addText(ops, `${printedLine} | Page ${pNo}`, pageW - marginX, marginTop + 26, 8.5, false, 0.28, 0.34, 0.41, "right");
+          addText(ops, reportTitle, pageW - marginX, marginTop + 12, 11.2, true, 0.12, 0.11, 0.30, "right");
+          addText(ops, `${printedLine} | Page ${pNo}`, pageW - marginX, marginTop + 26, 8.4, false, 0.28, 0.34, 0.41, "right");
 
-          const addrLines = wrapVectorPdfLines(shopAddr, 8.5, innerW - 155, false);
+          const addrLines = wrapVectorPdfLines(shopAddr, 8.3, innerW - 165, false);
           let ay = marginTop + 27;
           addrLines.forEach((ln) => {
-            addText(ops, ln, marginX, ay, 8.5, false, 0.28, 0.34, 0.41, "left");
+            addText(ops, ln, marginX, ay, 8.3, false, 0.28, 0.34, 0.41, "left");
             ay += 11.5;
           });
 
-          const divY = Math.max(ay + 5, marginTop + 44);
+          const divY = Math.max(ay + 6, marginTop + 45);
           addLine(ops, marginX, divY, pageW - marginX, divY, 1.5, 0.06, 0.09, 0.16);
           let nextY = divY + 8;
 
           if (filterText && pNo === 1) {
-            const fLines = wrapVectorPdfLines(filterText, 8.8, innerW - 14, true);
+            const fLines = wrapVectorPdfLines(filterText, 8.6, innerW - 14, true);
             const fBoxH = Math.max(20, fLines.length * 12 + 8);
             addRect(ops, marginX, nextY, innerW, fBoxH, [0.93, 0.95, 1.0], [0.78, 0.82, 0.99], 0.8);
             let fy = nextY + 13;
             fLines.forEach((fl) => {
-              addText(ops, fl, marginX + 7, fy, 8.8, true, 0.12, 0.11, 0.30, "left");
+              addText(ops, fl, marginX + 7, fy, 8.6, true, 0.12, 0.11, 0.30, "left");
               fy += 12;
             });
             nextY += fBoxH + 8;
@@ -5681,19 +5900,26 @@ renderAll();
         curY = pageState.y;
 
         const maxContentY = pageH - marginBottom - 36;
+        const cellFontSize = 7.8;
+        const cellLineHeight = 11.2;
+        const cellPadX = 4.5;
+        const cellPadY = 6.0;
 
         bodyRows.forEach((rowCells, rIdx) => {
           const wrappedCells = rowCells.map((cellLines, cIdx) => {
-            const cw = Math.max(24, (colWidths[cIdx] || 70) - 10);
+            const cw = Math.max(14, (colWidths[cIdx] || 60) - cellPadX * 2);
             const outLines = [];
-            cellLines.forEach((rawLine) => {
-              wrapVectorPdfLines(rawLine, 8.8, cw, false).forEach((wl) => outLines.push(wl));
+            cellLines.forEach((rawLine, lIdx) => {
+              const isBoldLine = lIdx === 0;
+              wrapVectorPdfLines(rawLine, cellFontSize, cw, isBoldLine).forEach((wl) => {
+                outLines.push({ text: wl, isFirstLogicalLine: lIdx === 0 });
+              });
             });
-            return outLines.length > 0 ? outLines : [""];
+            return outLines.length > 0 ? outLines : [{ text: "", isFirstLogicalLine: true }];
           });
 
           const maxLinesInRow = Math.max(1, ...wrappedCells.map((arr) => arr.length));
-          const rowH = Math.max(20, maxLinesInRow * 12.2 + 8);
+          const rowH = Math.max(22, maxLinesInRow * cellLineHeight + cellPadY * 2);
 
           if (curY + rowH > maxContentY) {
             pageStreams.push(curOps.join("\n"));
@@ -5706,35 +5932,36 @@ renderAll();
           if (rIdx % 2 === 1) {
             addRect(curOps, marginX, curY, innerW, rowH, [0.97, 0.98, 0.99], null, 0);
           }
-          addRect(curOps, marginX, curY, innerW, rowH, null, [0.80, 0.84, 0.88], 0.6);
+          addRect(curOps, marginX, curY, innerW, rowH, null, [0.78, 0.82, 0.88], 0.65);
 
           let x = marginX;
           wrappedCells.forEach((cellLines, cIdx) => {
-            const cw = colWidths[cIdx] || 70;
+            const cw = colWidths[cIdx] || 60;
             if (cIdx > 0) {
-              addLine(curOps, x, curY, x, curY + rowH, 0.6, 0.80, 0.84, 0.88);
+              addLine(curOps, x, curY, x, curY + rowH, 0.65, 0.78, 0.82, 0.88);
             }
             const hLabel = headers[cIdx] || "";
-            const isCenter = cIdx === 0 || /qty/i.test(hLabel);
+            const isCenter = cIdx === 0 || /^qty$/i.test(hLabel.trim());
             const isRight =
               /rate|price|amount|total|paid|due|value|disc/i.test(hLabel) &&
               !/product|item|bill|customer/i.test(hLabel);
 
-            let ly = curY + 13.5;
-            cellLines.forEach((ln, lIdx) => {
-              const isLineBold = lIdx === 0 || isRight || isCenter;
+            let ly = curY + cellPadY + 8.5;
+            cellLines.forEach((lineObj) => {
+              const ln = lineObj.text;
+              const isLineBold = lineObj.isFirstLogicalLine || isRight || isCenter;
               let rgb = [0.06, 0.09, 0.16];
               if (/due:/i.test(ln)) rgb = [0.88, 0.11, 0.28];
               else if (/paid/i.test(ln)) rgb = [0.02, 0.59, 0.41];
 
               if (isCenter) {
-                addText(curOps, ln, x + cw / 2, ly, 8.8, isLineBold, rgb[0], rgb[1], rgb[2], "center");
+                addClippedText(curOps, ln, x + 1, curY + 1, cw - 2, rowH - 2, x + cw / 2, ly, cellFontSize, isLineBold, rgb[0], rgb[1], rgb[2], "center");
               } else if (isRight) {
-                addText(curOps, ln, x + cw - 5, ly, 8.8, isLineBold, rgb[0], rgb[1], rgb[2], "right");
+                addClippedText(curOps, ln, x + 1, curY + 1, cw - 2, rowH - 2, x + cw - cellPadX, ly, cellFontSize, isLineBold, rgb[0], rgb[1], rgb[2], "right");
               } else {
-                addText(curOps, ln, x + 5, ly, 8.8, isLineBold, rgb[0], rgb[1], rgb[2], "left");
+                addClippedText(curOps, ln, x + 1, curY + 1, cw - 2, rowH - 2, x + cellPadX, ly, cellFontSize, isLineBold, rgb[0], rgb[1], rgb[2], "left");
               }
-              ly += 12.2;
+              ly += cellLineHeight;
             });
             x += cw;
           });
@@ -5758,8 +5985,8 @@ renderAll();
             let rgb = [0.06, 0.09, 0.16];
             if (/due/i.test(fTxt)) rgb = [0.88, 0.11, 0.28];
             else if (/paid/i.test(fTxt)) rgb = [0.02, 0.59, 0.41];
-            addText(curOps, fTxt, rightCursor, fTextY, 10.5, true, rgb[0], rgb[1], rgb[2], "right");
-            rightCursor -= estimateAsciiTextWidth(fTxt, 10.5, true) + 18;
+            addText(curOps, fTxt, rightCursor, fTextY, 10.2, true, rgb[0], rgb[1], rgb[2], "right");
+            rightCursor -= estimateAsciiTextWidth(fTxt, 10.2, true) + 18;
           });
         }
 
@@ -5783,8 +6010,6 @@ renderAll();
 
         pushStr("%PDF-1.4\n");
         const numPages = pageStreams.length;
-        // Obj 1: Catalog, Obj 2: Pages, Obj 3: Font F1, Obj 4: Font F2
-        // Then per page i: PageObj = 5 + i*2, ContentObj = 6 + i*2
         startObj(1);
         pushStr("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
@@ -5860,7 +6085,7 @@ renderAll();
           return;
         }
 
-        // 1. Native Android / Cordova bridge
+        // 1. Native Android / Cordova bridge (opens in external zoomable PDF reader or system viewer)
         if (window.MSAppNativeBridge && typeof window.MSAppNativeBridge.saveAndOpenPdfFile === "function") {
           try {
             await window.MSAppNativeBridge.saveAndOpenPdfFile(finalPdfName, pdfBlob);
@@ -5868,7 +6093,7 @@ renderAll();
           } catch (bridgeErr) {}
         }
 
-        // 2. Direct Cordova File + FileOpener2 / SocialSharing fallback if bridge didn't catch
+        // 2. Direct Cordova File + FileOpener2 (prefer external zoomable PDF viewer first)
         const arrBuf = await pdfBlob.arrayBuffer();
         const bytes = new Uint8Array(arrBuf);
         const base64Pdf = uint8ToBase64Pdf(bytes);
@@ -5900,6 +6125,19 @@ renderAll();
 
               if (window.cordova.plugins && window.cordova.plugins.fileOpener2) {
                 try {
+                  if (typeof window.cordova.plugins.fileOpener2.showOpenWithDialog === "function") {
+                    await new Promise((resOpen, rejOpen) => {
+                      window.cordova.plugins.fileOpener2.showOpenWithDialog(nativeFileUrl, "application/pdf", {
+                        success: () => resOpen(true),
+                        error: (err) => rejOpen(err)
+                      });
+                    });
+                    showToast("Opened PDF: " + finalPdfName);
+                    return;
+                  }
+                } catch (dlgErr) {}
+
+                try {
                   await new Promise((resOpen, rejOpen) => {
                     window.cordova.plugins.fileOpener2.open(nativeFileUrl, "application/pdf", {
                       success: () => resOpen(true),
@@ -5908,17 +6146,7 @@ renderAll();
                   });
                   showToast("Opened PDF: " + finalPdfName);
                   return;
-                } catch (openerErr) {
-                  if (typeof window.cordova.plugins.fileOpener2.showOpenWithDialog === "function") {
-                    try {
-                      window.cordova.plugins.fileOpener2.showOpenWithDialog(nativeFileUrl, "application/pdf", {
-                        success: () => {},
-                        error: () => {}
-                      });
-                      return;
-                    } catch (dlgErr) {}
-                  }
-                }
+                } catch (openerErr) {}
               }
 
               if (window.plugins && window.plugins.socialsharing && typeof window.plugins.socialsharing.share === "function") {
@@ -5929,7 +6157,7 @@ renderAll();
           }
         }
 
-        // 3. Web Share API with File object (works in modern Android WebView / Chrome)
+        // 3. Web Share API with File object
         if (navigator.share && typeof File !== "undefined") {
           try {
             const pdfFileObj = new File([bytes], finalPdfName, { type: "application/pdf" });
@@ -6179,16 +6407,22 @@ renderAll();
         } catch (e) {}
       }
 
-      function stopCameraScanner() {
+      function stopCameraScanner(releaseHardware) {
         if (scannerRafId) {
           cancelAnimationFrame(scannerRafId);
           scannerRafId = null;
         }
-        if (scannerStream) {
-          scannerStream.getTracks().forEach((t) => t.stop());
-          scannerStream = null;
+        if (releaseHardware) {
+          if (scannerStream) {
+            scannerStream.getTracks().forEach((t) => t.stop());
+            scannerStream = null;
+          }
+          scannerVideo.classList.remove("ready");
+          scannerVideo.srcObject = null;
+        } else if (scannerStream) {
+          // Keep warm track alive briefly so consecutive scans open in 0ms without black frame
+          scannerStream.getVideoTracks().forEach((t) => { t.enabled = false; });
         }
-        scannerVideo.srcObject = null;
       }
 
       function extractBillCodeFromQr(rawCode) {
@@ -6304,16 +6538,32 @@ renderAll();
 
       let pendingCameraStreamPromise = null;
 
+      function markScannerVideoReady() {
+        if (scannerVideo && scannerVideo.readyState >= 2 && scannerVideo.videoWidth > 0) {
+          scannerVideo.classList.add("ready");
+        }
+      }
+
+      if (scannerVideo) {
+        scannerVideo.addEventListener("loadeddata", markScannerVideoReady);
+        scannerVideo.addEventListener("playing", markScannerVideoReady);
+        scannerVideo.addEventListener("canplay", markScannerVideoReady);
+      }
+
       function attachStreamToScannerVideo(stream) {
         if (!stream) return;
         scannerStream = stream;
+        stream.getVideoTracks().forEach((t) => { t.enabled = true; });
         if (scannerVideo.srcObject !== stream) {
           scannerVideo.srcObject = stream;
         }
         scannerVideo.muted = true;
         scannerVideo.playsInline = true;
         const p = scannerVideo.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
+        if (p && typeof p.then === "function") {
+          p.then(() => markScannerVideoReady()).catch(() => {});
+        }
+        markScannerVideoReady();
       }
 
       function prewarmCameraStream() {
@@ -6570,6 +6820,7 @@ renderAll();
                   warrantyMonths: w,
                   isoDate: entry.isoDate || toComparableIsoDate(entry.dateDisplay || entry.dateStr),
                   dateDisplay: entry.dateDisplay || entry.dateStr || "",
+                  timeDisplay: getEntryTimeDisplay(entry),
                   daysRemaining: warInfo.daysRemaining,
                   expiryDisplay: warInfo.expiryDisplay,
                   isExpired: warInfo.isExpired,
@@ -6798,7 +7049,7 @@ renderAll();
                 <div class="warranty-item-top">
                   <div style="min-width:0;flex:1;">
                     <div class="warranty-cust word-wrap-clean">${highlightSearchText(w.customerName, rawQ)} · ${highlightSearchText(w.mobile, rawQ)}</div>
-                    <div class="live-match-sub">Bill: <strong>${highlightSearchText(w.billNo, rawQ)}</strong> · Sold: ${escapeHtml(w.dateDisplay)}</div>
+                    <div class="live-match-sub">Bill: <strong>${highlightSearchText(w.billNo, rawQ)}</strong> · Date: ${escapeHtml(w.dateDisplay)}<br/><span style="color:#4f46e5;font-weight:700;">Time: ${escapeHtml(w.timeDisplay || "")}</span></div>
                   </div>
                   <span class="item-no-pill no-wrap">${w.warrantyMonths} Months</span>
                 </div>
@@ -7790,6 +8041,7 @@ renderAll();
               <div class="detail-kv-label">Bill No.</div>
               <div class="detail-kv-val" style="font-size:13px;">${escapeHtml(billRecord.billNo)}</div>
               <div class="live-match-sub">Date: <strong>${escapeHtml(billRecord.dateDisplay)}</strong></div>
+              <div class="live-match-sub">Time: <strong>${escapeHtml(getEntryTimeDisplay(billRecord))}</strong></div>
             </div>
           </div>
 
@@ -8785,7 +9037,7 @@ renderAll();
           <div style="display:flex;align-items:stretch;gap:10px;background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:16px;padding:10px;">
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;flex-shrink:0;">
               <div class="detail-qr-frame" style="padding:8px;">${productQrSvg}</div>
-              <div class="detail-qr-code-label" style="font-size:11.5px;">${item.itemNo ? `Item No: #${escapeHtml(item.itemNo)}` : `ID: ${escapeHtml(item.id)}`}</div>
+              <div class="detail-qr-code-label" style="font-size:11.5px;">${item.itemNo ? `#${escapeHtml(item.itemNo)}` : `${escapeHtml(item.id)}`}</div>
             </div>
 
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:13px;padding:10px 8px;box-shadow:var(--shadow-sm);">
@@ -8843,11 +9095,11 @@ renderAll();
             ${item.barcode ? `<div class="detail-kv-box"><div class="detail-kv-label">Barcode / QR</div><div class="detail-kv-val">${escapeHtml(item.barcode)}</div></div>` : ""}
             <div class="detail-kv-box">
               <div class="detail-kv-label no-wrap">Entry Date</div>
-              <div class="detail-kv-val no-wrap" style="font-size:14px;color:#334155;">${escapeHtml(entryDateText)}</div>
+              <div class="detail-kv-val" style="font-size:13.5px;line-height:1.35;color:#334155;">${entryDateText}</div>
             </div>
             <div class="detail-kv-box">
               <div class="detail-kv-label no-wrap">Last Update</div>
-              <div id="detailLastUpdateBoxVal" class="detail-kv-val no-wrap" style="font-size:14px;color:#4f46e5;">${escapeHtml(lastUpdateText)}</div>
+              <div id="detailLastUpdateBoxVal" class="detail-kv-val" style="font-size:13.5px;line-height:1.35;color:#4f46e5;">${lastUpdateText}</div>
             </div>
           </div>
         `;
@@ -9035,7 +9287,7 @@ renderAll();
 
                     return `
                       <div class="detail-kv-box">
-                        <div class="detail-kv-label">${escapeHtml(entry.billNo || "")} · Date: ${escapeHtml(entry.dateDisplay || entry.dateStr || "")}</div>
+                        <div class="detail-kv-label">${escapeHtml(entry.billNo || "")} · Date: ${escapeHtml(entry.dateDisplay || entry.dateStr || "")}<div style="color:#4f46e5;font-weight:700;margin-top:2px;">Time: ${escapeHtml(getEntryTimeDisplay(entry))}</div></div>
                         ${itemsListHtml}
                       </div>
                     `;
@@ -9278,7 +9530,7 @@ renderAll();
 
                     return `
                       <div class="detail-kv-box">
-                        <div class="detail-kv-label">${escapeHtml(entry.billNo || "")} · Date: ${escapeHtml(entry.dateDisplay || entry.dateStr || "")}</div>
+                        <div class="detail-kv-label">${escapeHtml(entry.billNo || "")} · Date: ${escapeHtml(entry.dateDisplay || entry.dateStr || "")}<div style="color:#4f46e5;font-weight:700;margin-top:2px;">Time: ${escapeHtml(getEntryTimeDisplay(entry))}</div></div>
                         ${itemsListHtml}
                       </div>
                     `;
@@ -9519,7 +9771,7 @@ renderAll();
                         <div style="min-width:0;flex:1;">
                           <div class="warranty-cust word-wrap-clean">${escapeHtml(req.customerName)} (${escapeHtml(req.mobile)})</div>
                           <div class="live-match-sub" style="margin-top:2px;">Bill: <strong>${escapeHtml(req.billNo)}</strong></div>
-                          <div class="live-match-sub" style="margin-top:2px;color:#334155;font-weight:700;">Requested: ${escapeHtml(req.requestDate)} <span style="color:#4f46e5;">(${escapeHtml(reqTimeStr)})</span></div>
+                          <div class="live-match-sub" style="margin-top:2px;color:#334155;font-weight:700;">Date: ${escapeHtml(req.requestDate)}</div><div class="live-match-sub" style="color:#4f46e5;font-weight:700;">Time: ${escapeHtml(reqTimeStr)}</div>
                         </div>
                         <span class="item-no-pill no-wrap">${req.warrantyMonths}M War.</span>
                       </div>
@@ -9540,7 +9792,7 @@ renderAll();
                 .map((r) => `
                   <div class="detail-kv-box" style="margin-top:8px;">
                     <div class="detail-kv-val word-wrap-clean">${escapeHtml(r.type)} · ${escapeHtml(r.itemName)}</div>
-                    <div class="live-match-sub">Qty: ${r.qty} · ${escapeHtml(r.dateStr)}</div>
+                    <div class="live-match-sub">Qty: ${r.qty} · Date: ${escapeHtml(r.dateStr)}<br/><span style="color:#4f46e5;font-weight:700;">Time: ${escapeHtml(getEntryTimeDisplay(r))}</span></div>
                   </div>
                 `)
                 .join("");
@@ -9676,12 +9928,14 @@ renderAll();
             }
             prod.updatedAt = Date.now();
 
+            const nowRrMs = Date.now();
             state.returns.unshift({
-              id: "rr_" + Date.now(),
+              id: "rr_" + nowRrMs,
               type: typeVal,
               itemName: prod.name,
               qty: qtyVal,
-              dateStr: formatDisplayDate(getTodayIsoDate())
+              dateStr: formatDisplayDate(getTodayIsoDate()),
+              timeDisplay: formatCurrentTimeWithSeconds(new Date(nowRrMs))
             });
             saveState();
             renderAll();
@@ -10258,7 +10512,7 @@ renderAll();
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;">
               <button type="button" id="generateLedgerPdfBtn" class="btn-primary no-wrap" style="display:inline-flex;align-items:center;gap:6px;">
-                <span>PDF Report (${filteredLedger.length})</span>
+                <span>PDF Report (${activeGroup ? activeGroup.entries.length : filteredLedger.length})</span>
               </button>
               ${hasAnyFilter ? `<button type="button" id="clearLedgerFiltersBtn" class="btn-secondary no-wrap" style="padding:7px 11px;font-size:12px;">Reset Filters</button>` : ""}
             </div>
@@ -10330,18 +10584,26 @@ renderAll();
         }
 
         document.getElementById("generateLedgerPdfBtn").addEventListener("click", () => {
-          if (filteredLedger.length === 0) {
+          const targetEntries = activeGroup ? activeGroup.entries : filteredLedger;
+          if (targetEntries.length === 0) {
             showToast("No ledger entries to export");
             return;
           }
           const parts = [];
-          if (ledgerSearchQuery.trim()) parts.push(`Search: ${ledgerSearchQuery.trim()}`);
+          if (activeGroup) {
+            parts.push(`Customer: ${activeGroup.customerName}${activeGroup.mobile ? ` (${activeGroup.mobile})` : ""}`);
+          } else if (ledgerSearchQuery.trim()) {
+            parts.push(`Search: ${ledgerSearchQuery.trim()}`);
+          }
           if (ledgerFromDate || ledgerToDate) {
             parts.push(`Date: ${ledgerFromDate ? formatDisplayDate(ledgerFromDate) : "Start"} to ${ledgerToDate ? formatDisplayDate(ledgerToDate) : "Today"}`);
           }
           if (ledgerPaymentFilter !== "ALL") parts.push(`Payment: ${ledgerPaymentFilter}`);
           const subtitle = parts.length > 0 ? parts.join(" · ") : "All Customer Transactions";
-          exportReportAsA4Pdf(`Customer_Ledger_${getTodayIsoDate()}.pdf`, buildCustomerLedgerPdfHtml(filteredLedger, subtitle), "printing-ledger", "ledgerReportPrintContainer");
+          const safeCustFile = activeGroup
+            ? `${activeGroup.customerName.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}_Ledger_${getTodayIsoDate()}.pdf`
+            : `Customer_Ledger_${getTodayIsoDate()}.pdf`;
+          exportReportAsA4Pdf(safeCustFile, buildCustomerLedgerPdfHtml(targetEntries, subtitle), "printing-ledger", "ledgerReportPrintContainer");
         });
       }
 
@@ -12561,6 +12823,21 @@ renderAll();
                 <span>${formatWholeCurrency(dueAmount)}</span>
               </div>
             </div>
+            ${(() => {
+              const hasWarrantyItem = itemsArr.some((it) => (Number(it.warrantyMonths) || 0) > 0);
+              if (!hasWarrantyItem) return "";
+              const warrantyBillQrPayload = `BILL-${plainBillNo}`;
+              const warrantyQrSvgHtml = renderQrSvg(warrantyBillQrPayload, 76);
+              return `
+                ${hyphenDivider}
+                <div style="text-align:center;padding:4px 0;">
+                  <div style="display:inline-flex;flex-direction:column;align-items:center;">
+                    ${warrantyQrSvgHtml}
+                  </div>
+                  <div style="font-size:9.2px;font-weight:800;margin-top:3px;line-height:1.25;">Please Scan &amp; Warranty Claims</div>
+                </div>
+              `;
+            })()}
             <div style="text-align:center;padding-top:6px;">
               <div style="font-size:9.5px;font-weight:800;margin-bottom:3px;">Scan &amp; Pay</div>
               <div style="display:inline-flex;flex-direction:column;align-items:center;padding:4px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;">
@@ -12579,15 +12856,52 @@ renderAll();
         if (e.target === document.getElementById("printModeChoiceModal")) closePrintModeChoiceModal();
       });
 
+      async function triggerNormalPrinterSelectDialog() {
+        const billRec = currentPreviewBillRecord;
+        if (!billRec) return;
+
+        // Clean up any leftover print mode classes first
+        document.body.classList.remove(
+          "printing-ledger",
+          "printing-daily-sale",
+          "printing-tpv",
+          "printing-damage",
+          "printing-thermal-bill"
+        );
+
+        // Ensure A5 Bill Modal is rendered and visible on screen
+        openA4BillModal(billRec);
+
+        // 1. If Cordova Printer plugin is installed, invoke native printer selection dialog directly
+        try {
+          if (window.cordova && window.cordova.plugins && window.cordova.plugins.printer) {
+            const pPlugin = window.cordova.plugins.printer;
+            const sheetHtml = document.getElementById("a4BillSheetContent")
+              ? document.getElementById("a4BillSheetContent").outerHTML
+              : "";
+            const printableDoc = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{margin:0;padding:12px;font-family:sans-serif;background:#fff;color:#0f172a;}.a5-bill-sheet{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:14px;}.a5-bill-top{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #0f172a;padding-bottom:8px;}.a5-shop-name{font-size:16px;font-weight:900;margin:0;}.a5-shop-addr{font-size:11px;color:#475569;margin-top:3px;}.a5-qr-box{display:flex;flex-direction:column;align-items:center;}.a5-qr-caption{font-size:9.5px;font-weight:800;}.a5-meta-grid{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0;font-size:12px;}.a5-items-table{width:100%;border-collapse:collapse;font-size:12px;}.a5-items-table th,.a5-items-table td{border:1px solid #cbd5e1;padding:6px;text-align:left;}.a5-total-row{margin-top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12.5px;font-weight:800;}</style></head><body>${sheetHtml}</body></html>`;
+            if (typeof pPlugin.print === "function") {
+              pPlugin.print(printableDoc, { name: `Bill-${billRec.billNo || "Receipt"}`, duplex: false });
+              return;
+            }
+          }
+        } catch (pErr) {}
+
+        // 2. Standard Android WebView / Browser Print Spooler (opens printer selection list)
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            try {
+              window.print();
+            } catch (wErr) {
+              showToast("Printer dialog unavailable on this device");
+            }
+          }, 60);
+        });
+      }
+
       document.getElementById("selectNormalA5PrintBtn").addEventListener("click", () => {
         closePrintModeChoiceModal();
-        // Ensure A5 Bill Modal is open and visible for Wi-Fi / System Print Preview
-        if (currentPreviewBillRecord) {
-          openA4BillModal(currentPreviewBillRecord);
-        }
-        setTimeout(() => {
-          window.print();
-        }, 120);
+        triggerNormalPrinterSelectDialog();
       });
 
       function buildEscPosBillPayload(billRecord) {
@@ -12676,6 +12990,22 @@ renderAll();
         out += padLR("PAID:", `Rs.${Math.round(paidAmount)}`);
         out += hyphenLine;
         out += padLR("DUE:", `Rs.${Math.round(dueAmount)}`);
+
+        const hasWarrantyEscItem = itemsArr.some((it) => (Number(it.warrantyMonths) || 0) > 0);
+        if (hasWarrantyEscItem) {
+          const warBillQrData = `BILL-${plainBillNo}`;
+          const wQrBytes = warBillQrData.length + 3;
+          const wPL = String.fromCharCode(wQrBytes & 0xff);
+          const wPH = String.fromCharCode((wQrBytes >> 8) & 0xff);
+          out += hyphenLine + ALIGN_CENTER;
+          out += GS + "(k" + "\x04\x00\x31\x41\x32\x00";
+          out += GS + "(k" + "\x03\x00\x31\x43\x04";
+          out += GS + "(k" + "\x03\x00\x31\x45\x31";
+          out += GS + "(k" + wPL + wPH + "\x31\x50\x30" + warBillQrData;
+          out += GS + "(k" + "\x03\x00\x31\x51\x30";
+          out += "\n" + BOLD_ON + "Please Scan & Warranty Claims\n" + BOLD_OFF;
+        }
+
         out += "\n" + ALIGN_CENTER + BOLD_ON + "Scan & Pay\n" + BOLD_OFF;
 
         // Native ESC/POS QR code command (model 2, size 4, error correction M)
@@ -14734,15 +15064,54 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
           );
         }
 
+        const loginLoadingCover = document.getElementById("fbLoginLoadingCover");
+        const loginSubmitBtn = document.getElementById("fbLoginSubmitBtn");
+        const loginBtnSpinner = document.getElementById("fbLoginBtnSpinner");
+        const loginBtnText = document.getElementById("fbLoginBtnText");
+
+        function setLoginLoadingState(isLoading) {
+          if (loginLoadingCover) {
+            loginLoadingCover.style.display = isLoading ? "flex" : "none";
+          }
+          if (loginSubmitBtn) {
+            loginSubmitBtn.disabled = Boolean(isLoading);
+            loginSubmitBtn.style.opacity = isLoading ? "0.85" : "1";
+          }
+          if (loginBtnSpinner) {
+            loginBtnSpinner.style.display = isLoading ? "inline-block" : "none";
+          }
+          if (loginBtnText) {
+            loginBtnText.textContent = isLoading ? "Logging in..." : "Login";
+          }
+        }
+
         function showLoginScreen() {
+          setLoginLoadingState(false);
           if (loginOverlay) loginOverlay.style.display = "flex";
           if (activeUserBadge) activeUserBadge.textContent = "Not signed in";
         }
 
         function hideLoginScreen(userEmail) {
+          setLoginLoadingState(false);
           if (loginOverlay) loginOverlay.style.display = "none";
           if (loginErrEl) loginErrEl.textContent = "";
           if (activeUserBadge) activeUserBadge.textContent = userEmail ? ("Signed in: " + userEmail) : "Signed in";
+          if (typeof applyDynamicSystemStatusBar === "function") applyDynamicSystemStatusBar();
+          setTimeout(() => {
+            try {
+              if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: "camera" }).then((res) => {
+                  if (res && res.state === "granted") {
+                    prewarmCameraStream()?.then((st) => {
+                      if (!scannerModal.classList.contains("open") && st) {
+                        st.getVideoTracks().forEach((t) => { t.enabled = false; });
+                      }
+                    }).catch(() => {});
+                  }
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          }, 450);
         }
 
         if (loginForm) {
@@ -14754,18 +15123,30 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
               if (loginErrEl) loginErrEl.textContent = "No internet connection. Please check your internet connection";
               return;
             }
+            setLoginLoadingState(true);
             const ok = await loadFirebaseScriptsIfNeeded();
-            if (!ok || !auth) {
+            if (!ok) {
+              setLoginLoadingState(false);
               if (loginErrEl) loginErrEl.textContent = "Firebase SDK failed to load. Check internet connection.";
               return;
             }
+            if (!firebase.apps.length) {
+              firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            if (!auth) auth = firebase.auth();
+            if (!db) db = firebase.firestore();
             try {
-              await auth.signInWithEmailAndPassword(
+              const cred = await auth.signInWithEmailAndPassword(
                 loginEmailEl.value.trim(),
                 loginPassEl.value
               );
               loginPassEl.value = "";
+              if (cred && cred.user) {
+                hideLoginScreen(cred.user.email || "");
+                startLiveFirestoreListener();
+              }
             } catch (err) {
+              setLoginLoadingState(false);
               if (loginErrEl) loginErrEl.textContent = "Invalid email or password.";
             }
           });
@@ -14801,10 +15182,10 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
         });
 
         (async function bootFirebaseAuthAndSync() {
+          showLoginScreen();
           const loaded = await loadFirebaseScriptsIfNeeded();
           if (!loaded) {
-            if (loginOverlay) loginOverlay.style.display = "none";
-            if (activeUserBadge) activeUserBadge.textContent = "Offline / Local Mode";
+            showLoginScreen();
             return;
           }
           if (!firebase.apps.length) {
@@ -14826,8 +15207,7 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
                 unsubscribeDoc();
                 unsubscribeDoc = null;
               }
-              if (loginOverlay) loginOverlay.style.display = "none";
-              if (activeUserBadge) activeUserBadge.textContent = "Local / Not signed in";
+              showLoginScreen();
             }
           });
         })();
@@ -15027,37 +15407,45 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
                 resolveOpen(true);
               };
 
-              try {
-                if (window.cordova && window.cordova.plugins && window.cordova.plugins.intentShim && typeof window.cordova.plugins.intentShim.startActivity === "function") {
-                  window.cordova.plugins.intentShim.startActivity({
-                    action: window.cordova.plugins.intentShim.ACTION_VIEW,
-                    url: nativeUrl,
-                    type: "application/pdf",
-                    flags: 1
-                  }, () => resolveOpen(true), () => {});
-                }
-              } catch (intentErr) {}
+              const tryIntentChooser = () => {
+                try {
+                  if (window.cordova && window.cordova.plugins && window.cordova.plugins.intentShim && typeof window.cordova.plugins.intentShim.startActivity === "function") {
+                    window.cordova.plugins.intentShim.startActivity({
+                      action: window.cordova.plugins.intentShim.ACTION_VIEW,
+                      url: nativeUrl,
+                      type: "application/pdf",
+                      flags: 1
+                    }, () => resolveOpen(true), () => fallbackShare());
+                    return;
+                  }
+                } catch (intentErr) {}
+                fallbackShare();
+              };
 
+              // Open with external PDF viewer chooser (Google Drive PDF Viewer / Adobe / Chrome) so pinch-to-zoom works smoothly
               try {
                 if (window.cordova.plugins && window.cordova.plugins.fileOpener2) {
+                  if (typeof window.cordova.plugins.fileOpener2.showOpenWithDialog === "function") {
+                    window.cordova.plugins.fileOpener2.showOpenWithDialog(nativeUrl, "application/pdf", {
+                      success: () => resolveOpen(true),
+                      error: () => {
+                        window.cordova.plugins.fileOpener2.open(nativeUrl, "application/pdf", {
+                          success: () => resolveOpen(true),
+                          error: tryIntentChooser
+                        });
+                      }
+                    });
+                    return;
+                  }
                   window.cordova.plugins.fileOpener2.open(nativeUrl, "application/pdf", {
                     success: () => resolveOpen(true),
-                    error: () => {
-                      if (typeof window.cordova.plugins.fileOpener2.showOpenWithDialog === "function") {
-                        window.cordova.plugins.fileOpener2.showOpenWithDialog(nativeUrl, "application/pdf", {
-                          success: () => resolveOpen(true),
-                          error: fallbackShare
-                        });
-                      } else {
-                        fallbackShare();
-                      }
-                    }
+                    error: tryIntentChooser
                   });
                   return;
                 }
               } catch (openErr) {}
 
-              fallbackShare();
+              tryIntentChooser();
             });
           };
 
@@ -15288,6 +15676,12 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
       window.MSAppNativeBridge.connectBluetoothPrinterNative = connectBluetoothPrinterNative;
 
       function syncAppStatusBarColor() {
+        const isDark = document.body.classList.contains("dark-mode");
+        const bgHex = isDark ? "#0b1120" : "#ffffff";
+        if (typeof window.applyDynamicSystemStatusBar === "function") {
+          window.applyDynamicSystemStatusBar(isDark);
+          return;
+        }
         try {
           let metaTheme = document.querySelector('meta[name="theme-color"]');
           if (!metaTheme) {
@@ -15295,7 +15689,7 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
             metaTheme.setAttribute("name", "theme-color");
             document.head.appendChild(metaTheme);
           }
-          metaTheme.setAttribute("content", "#ffffff");
+          metaTheme.setAttribute("content", bgHex);
         } catch (e) {}
 
         if (window.StatusBar) {
@@ -15304,15 +15698,23 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
               window.StatusBar.show();
             }
             window.StatusBar.overlaysWebView(false);
-            window.StatusBar.backgroundColorByHexString("#ffffff");
-            window.StatusBar.styleDefault();
+            window.StatusBar.backgroundColorByHexString(bgHex);
+            if (isDark && typeof window.StatusBar.styleLightContent === "function") {
+              window.StatusBar.styleLightContent();
+            } else if (typeof window.StatusBar.styleDefault === "function") {
+              window.StatusBar.styleDefault();
+            }
           } catch (e) {}
         }
       }
 
       syncAppStatusBarColor();
-      setTimeout(syncAppStatusBarColor, 150);
-      setTimeout(syncAppStatusBarColor, 600);
+      setTimeout(syncAppStatusBarColor, 50);
+      setTimeout(syncAppStatusBarColor, 250);
+      setTimeout(syncAppStatusBarColor, 800);
+      setTimeout(syncAppStatusBarColor, 1800);
+      window.addEventListener("load", syncAppStatusBarColor);
+      window.addEventListener("focus", syncAppStatusBarColor);
       document.addEventListener("resume", syncAppStatusBarColor, false);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) syncAppStatusBarColor();
@@ -15395,6 +15797,7 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
         document.removeEventListener("backbutton", handleHardwareBackButton, false);
         document.addEventListener("backbutton", handleHardwareBackButton, false);
         await requestAllAndroidPermissions();
+        syncAppStatusBarColor();
         if (window.MSAppNativeBridge.connectedMac && window.bluetoothSerial) {
           connectBluetoothPrinterNative(
             window.MSAppNativeBridge.connectedMac,
