@@ -327,6 +327,17 @@
       border-color: #ffe4e6;
     }
 
+    .drawer-item-btn:nth-child(11) {
+      background: #f8fafc;
+      border-color: #c7d2fe;
+    }
+
+    .audit-card-selected {
+      border-color: #4f46e5 !important;
+      background: #eef2ff !important;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25) !important;
+    }
+
     .drawer-item-btn:hover,
     .drawer-item-btn:active {
       transform: translateX(3px);
@@ -389,10 +400,36 @@
       display: block;
     }
 
+    @keyframes tabSlideInRight {
+      0% {
+        opacity: 0.35;
+        transform: translate3d(28px, 0, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes tabSlideInLeft {
+      0% {
+        opacity: 0.35;
+        transform: translate3d(-28px, 0, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
     .tab-panel.slide-from-right {
+      animation: tabSlideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
     }
 
     .tab-panel.slide-from-left {
+      animation: tabSlideInLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
     }
 
     .stats-grid {
@@ -1801,11 +1838,13 @@
       gap: 3px;
       color: var(--text-muted);
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       min-width: 0;
-      transition: background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color 0.14s ease,
+                  color 0.12s ease,
+                  transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.14s ease;
     }
 
     .nav-btn svg {
@@ -3075,6 +3114,10 @@
           <span class="no-wrap">Damage Product</span>
           <span class="cat-sel-count no-wrap" style="background:#fff1f2;color:#e11d48;" id="drawerDamageCount">0</span>
         </button>
+        <button type="button" class="drawer-item-btn" data-drawer-action="audit-history">
+          <span class="no-wrap">Audit History</span>
+          <span class="cat-sel-count no-wrap" style="background:#eef2ff;color:#4f46e5;" id="drawerAuditHistoryCount">0</span>
+        </button>
       </div>
     </aside>
 
@@ -3403,6 +3446,117 @@
     </nav>
   </div>
 
+    <!-- Full-Page Audit History Screen -->
+  <div id="auditHistoryFullPage" class="fullpage-overlay" role="dialog" aria-modal="true" aria-labelledby="auditHistoryPageTitle" style="z-index:84;">
+    <div class="fullpage-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" id="closeAuditHistoryPageBtn" class="btn-secondary no-wrap">&larr; Back</button>
+        <h2 id="auditHistoryPageTitle" class="modal-title no-wrap">Audit History</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="auditHistoryCountBadge" class="item-no-pill no-wrap">0 Logs</span>
+      </div>
+    </div>
+
+    <!-- Selection Action Bar (Appears after 1-second long press) -->
+    <div id="auditSelectionActionBar" style="display:none;background:#1e1b4b;color:#ffffff;padding:10px 14px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="auditCancelSelectBtn" class="btn-secondary no-wrap" style="padding:6px 10px;font-size:12px;">Cancel</button>
+        <span id="auditSelectedCountLabel" style="font-size:13px;font-weight:800;">1 Selected</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <button type="button" id="auditSelectAllBtn" class="btn-secondary no-wrap" style="padding:6px 10px;font-size:12px;">Select All</button>
+        <button type="button" id="auditDeleteSelectedBtn" class="btn-danger no-wrap" style="padding:7px 12px;font-size:12px;font-weight:800;">Delete Selected</button>
+      </div>
+    </div>
+
+    <div class="fullpage-body">
+      <div class="warranty-search-row">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input type="text" id="auditHistorySearchInput" class="search-input" placeholder="Search product, customer, category, or action..." autocomplete="off" />
+        <button type="button" id="clearAuditHistorySearchBtn" class="search-clear no-wrap" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div style="background:#ffffff;border:1px solid var(--border-light);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="field-label no-wrap" style="margin:0;">Date-Wise Filter (From &ndash; To)</span>
+          <button type="button" id="clearAuditDateFilterBtn" class="link-btn no-wrap" style="display:none;padding:2px 6px;">Clear Date</button>
+        </div>
+        <div class="field-row-2">
+          <div>
+            <label for="auditFromDateInput" class="live-match-sub no-wrap" style="display:block;margin-bottom:3px;">From Date</label>
+            <input type="date" id="auditFromDateInput" class="text-input" style="padding:7px 9px;font-size:12.5px;" />
+          </div>
+          <div>
+            <label for="auditToDateInput" class="live-match-sub no-wrap" style="display:block;margin-bottom:3px;">To Date</label>
+            <input type="date" id="auditToDateInput" class="text-input" style="padding:7px 9px;font-size:12.5px;" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+          <button type="button" class="warranty-choice-btn active-yes no-wrap" style="padding:7px 3px;font-size:11.5px;" data-audit-cat="ALL">All</button>
+          <button type="button" class="warranty-choice-btn no-wrap" style="padding:7px 3px;font-size:11.5px;" data-audit-cat="STOCK">Stock</button>
+          <button type="button" class="warranty-choice-btn no-wrap" style="padding:7px 3px;font-size:11.5px;" data-audit-cat="SALE">Sales</button>
+          <button type="button" class="warranty-choice-btn no-wrap" style="padding:7px 3px;font-size:11.5px;" data-audit-cat="OTHER">Other</button>
+        </div>
+        <div class="live-match-sub" style="color:#4f46e5;font-weight:700;">Hold any history card for 1 second to select &amp; delete (Settings Password Required).</div>
+      </div>
+
+      <div id="auditHistoryList" class="product-list"></div>
+    </div>
+  </div>
+
+  <!-- Audit History Password Verification Modal -->
+  <div id="auditPasswordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditPwdModalTitle" style="z-index:96;align-items:center;padding:16px;">
+    <div class="modal-sheet" style="max-width:420px;border-radius:22px;margin:auto;">
+      <div class="modal-header">
+        <h3 id="auditPwdModalTitle" class="modal-title no-wrap">Enter Settings Password</h3>
+        <button type="button" id="closeAuditPwdModalBtn" class="modal-close no-wrap" aria-label="Close">&times;</button>
+      </div>
+      <form id="auditPwdVerifyForm" class="modal-body">
+        <div class="detail-kv-box" style="background:#fff1f2;border-color:#fecdd3;">
+          <div class="detail-kv-label" style="color:#9f1239;">Protected Delete Action</div>
+          <div id="auditPwdPromptSubtitle" class="detail-kv-val word-wrap-clean" style="font-size:13.5px;margin-top:4px;color:#0f172a;">Enter your Settings Security Password to delete selected audit history logs.</div>
+        </div>
+        <div>
+          <label for="auditPwdVerifyInput" class="field-label no-wrap">Security Password *</label>
+          <input type="password" id="auditPwdVerifyInput" class="text-input" style="text-transform:none;" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter your Settings password..." autocomplete="off" required />
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" id="cancelAuditPwdModalBtn" class="btn-secondary no-wrap">Cancel</button>
+        <div class="modal-footer-right">
+          <button type="submit" form="auditPwdVerifyForm" class="btn-danger no-wrap">Verify &amp; Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Page Last Update History Screen -->
+  <div id="lastUpdateHistoryFullPage" class="fullpage-overlay" role="dialog" aria-modal="true" aria-labelledby="lastUpdateHistoryPageTitle" style="z-index:85;">
+    <div class="fullpage-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" id="closeLastUpdateHistoryPageBtn" class="btn-secondary no-wrap">&larr; Back</button>
+        <h2 id="lastUpdateHistoryPageTitle" class="modal-title no-wrap">Last Update History</h2>
+      </div>
+      <span id="lastUpdateHistoryCountBadge" class="item-no-pill no-wrap">0 Entries</span>
+    </div>
+    <div class="fullpage-body">
+      <div id="lastUpdateHistoryProductHeader" class="detail-kv-box" style="background:#eef2ff;border-color:#c7d2fe;"></div>
+      <div id="lastUpdateHistorySummaryGrid" class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:0;"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        <button type="button" id="luhFilterAllBtn" class="warranty-choice-btn active-yes no-wrap" style="padding:8px 4px;font-size:12px;">All History</button>
+        <button type="button" id="luhFilterAddBtn" class="warranty-choice-btn no-wrap" style="padding:8px 4px;font-size:12px;">Stock Added</button>
+        <button type="button" id="luhFilterSaleBtn" class="warranty-choice-btn no-wrap" style="padding:8px 4px;font-size:12px;">Product Sale</button>
+      </div>
+      <div id="lastUpdateHistoryList" class="product-list"></div>
+    </div>
+  </div>
+
   <!-- Full-Page Warranty Details Screen -->
   <div id="warrantyFullPage" class="fullpage-overlay" role="dialog" aria-modal="true" aria-labelledby="warrantyFullPageTitle">
     <div class="fullpage-header">
@@ -3438,6 +3592,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="field-label no-wrap" style="margin:0;">Date-Wise Filter (From &ndash; To)</span>
           <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="generateWarrantyA4PdfBtn" class="btn-primary no-wrap" style="padding:5px 10px;font-size:11.5px;">A4 PDF Report</button>
             <button type="button" id="warrantyStatusOnlyBtn" class="btn-secondary no-wrap" style="padding:5px 10px;font-size:11.5px;">View Status</button>
             <button type="button" id="clearWarrantyDateFilterBtn" class="link-btn no-wrap" style="display:none;padding:4px 6px;">Clear Filter</button>
           </div>
@@ -4337,9 +4492,23 @@
 
           <div>
             <label class="field-label no-wrap">Payment Mode</label>
-            <div class="warranty-toggle-group">
-              <button type="button" id="payModeOnlineBtn" class="warranty-choice-btn active-yes no-wrap">Online</button>
-              <button type="button" id="payModeCashBtn" class="warranty-choice-btn no-wrap">Cash</button>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              <button type="button" id="payModeOnlineBtn" class="warranty-choice-btn active-yes no-wrap" style="padding:10px 6px;font-size:12.5px;">Online</button>
+              <button type="button" id="payModeCashBtn" class="warranty-choice-btn no-wrap" style="padding:10px 6px;font-size:12.5px;">Cash</button>
+              <button type="button" id="payModeSplitBtn" class="warranty-choice-btn no-wrap" style="padding:10px 6px;font-size:12.5px;">Cash + Online</button>
+            </div>
+            <div id="splitPaymentInputsBox" style="display:none;margin-top:8px;background:#ffffff;border:1px solid #c7d2fe;border-radius:11px;padding:10px;gap:8px;flex-direction:column;">
+              <div class="field-row-2">
+                <div>
+                  <label for="saleSplitCashAmountInput" class="field-label no-wrap" style="color:#92400e;">Cash Amount (₹)</label>
+                  <input type="number" id="saleSplitCashAmountInput" class="text-input" min="0" step="0.01" placeholder="0" />
+                </div>
+                <div>
+                  <label for="saleSplitOnlineAmountInput" class="field-label no-wrap" style="color:#3730a3;">Online Amount (₹)</label>
+                  <input type="number" id="saleSplitOnlineAmountInput" class="text-input" min="0" step="0.01" placeholder="0" />
+                </div>
+              </div>
+              <div id="splitPaymentHintText" class="live-match-sub" style="font-weight:700;color:#334155;">Enter Cash &amp; Online amounts (Online QR will generate for Online amount).</div>
             </div>
           </div>
 
@@ -4586,6 +4755,8 @@
           damagedProducts: [],
           orders: [],
           lsrBoughtItems: [],
+          stockHistory: [],
+          auditLogs: [],
           securityPassword: "",
           lastBackupDateTime: "",
           backupGmailId: "",
@@ -4639,6 +4810,8 @@
           damagedProducts: Array.isArray(parsed.damagedProducts) ? parsed.damagedProducts : [],
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           lsrBoughtItems: Array.isArray(parsed.lsrBoughtItems) ? parsed.lsrBoughtItems : [],
+          stockHistory: Array.isArray(parsed.stockHistory) ? parsed.stockHistory : [],
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
           securityPassword: typeof parsed.securityPassword === "string" ? parsed.securityPassword : "",
           lastBackupDateTime: typeof parsed.lastBackupDateTime === "string" ? parsed.lastBackupDateTime : "",
           backupGmailId: typeof parsed.backupGmailId === "string" ? parsed.backupGmailId : "",
@@ -5156,11 +5329,15 @@ renderAll();
         if (!saleDate || months <= 0) {
           return { daysRemaining: 0, expiryDisplay: "", isExpired: true };
         }
-        const expiryDate = new Date(saleDate.getFullYear(), saleDate.getMonth() + months, saleDate.getDate());
+        // Purchase entry day excluded:
+        // 3M = 89 days (90 - 1), 6M = 179 days (180 - 1), 9M = 269 days (270 - 1), 12M = 364 days (365 - 1)
+        const totalWarrantyDays = months === 12 ? 365 : months * 30;
+        const expiryDate = new Date(saleDate.getFullYear(), saleDate.getMonth(), saleDate.getDate() + (totalWarrantyDays - 1));
         const now = new Date();
         const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const diffMs = expiryDate.getTime() - todayMidnight.getTime();
-        const daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24)) - 1;
+        const saleMidnight = new Date(saleDate.getFullYear(), saleDate.getMonth(), saleDate.getDate());
+        const elapsedDays = Math.max(0, Math.floor((todayMidnight.getTime() - saleMidnight.getTime()) / (1000 * 60 * 60 * 24)));
+        const daysRemaining = (totalWarrantyDays - 1) - elapsedDays;
         const ey = expiryDate.getFullYear();
         const em = String(expiryDate.getMonth() + 1).padStart(2, "0");
         const ed = String(expiryDate.getDate()).padStart(2, "0");
@@ -5375,6 +5552,7 @@ renderAll();
         "fbLoginEmail",
         "appSecurityPasswordInput",
         "backdatePwdVerifyInput",
+        "auditPwdVerifyInput",
         "paymentQrUpiInput",
         "backupGmailIdInput"
       ]);
@@ -7070,6 +7248,127 @@ renderAll();
           .join("");
       }
 
+      function getFilteredWarrantyItemsForView() {
+        const allItems = getWarrantyEntries();
+        const rawQ = warrantySearchQuery.trim();
+        const q = rawQ.toLowerCase();
+        const hasDateFilter = Boolean(warrantyFromDate || warrantyToDate);
+
+        const baseFiltered = allItems.filter((item) => {
+          if (warrantyStatusOnlyFilter && item.allRequests.length === 0) {
+            return false;
+          }
+
+          if (hasDateFilter) {
+            const reqDates = item.allRequests.map((r) => r.requestIsoDate || toComparableIsoDate(r.requestDate)).filter(Boolean);
+            const matchesReqDate = reqDates.some((d) => {
+              if (warrantyFromDate && d < warrantyFromDate) return false;
+              if (warrantyToDate && d > warrantyToDate) return false;
+              return true;
+            });
+            const matchesSaleDate =
+              (!warrantyFromDate || (item.isoDate && item.isoDate >= warrantyFromDate)) &&
+              (!warrantyToDate || (item.isoDate && item.isoDate <= warrantyToDate));
+
+            if (!matchesReqDate && !matchesSaleDate) return false;
+          }
+
+          if (!q) return true;
+          return `${item.customerName} ${item.mobile} ${item.billNo} ${item.productName}`
+            .toLowerCase()
+            .includes(q);
+        });
+
+        const pendingList = baseFiltered.filter((item) => item.completedCount === 0);
+        const approvedList = baseFiltered.filter((item) => item.completedCount > 0);
+        return warrantyClaimSubTab === "APPROVED" ? approvedList : pendingList;
+      }
+
+      function buildWarrantyReportA4PdfHtml(itemsList, filterSummary) {
+        const rowsHtml = itemsList
+          .map((w, idx) => {
+            const daysLabel = w.isExpired
+              ? "Expired (0 Days Left)"
+              : `${w.daysRemaining} Days Left (Till ${w.expiryDisplay})`;
+            const statusText = w.completedCount > 0
+              ? `Approved (${formatTimesLabel(w.completedCount)})`
+              : (w.hasPendingRequest ? "Pending Review" : "Active");
+            return `
+              <tr>
+                <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:700;">${idx + 1}</td>
+                <td style="border:1px solid #cbd5e1;padding:6px;">
+                  <strong>${escapeHtml(w.billNo || "")}</strong><br/>
+                  <span>Date: ${escapeHtml(w.dateDisplay || "")}</span><br/>
+                  <span>Time: ${escapeHtml(w.timeDisplay || "")}</span>
+                </td>
+                <td style="border:1px solid #cbd5e1;padding:6px;">
+                  <strong>${escapeHtml(w.customerName || "")}</strong><br/>
+                  <span>(${escapeHtml(w.mobile || "")})</span>
+                </td>
+                <td style="border:1px solid #cbd5e1;padding:6px;">
+                  <strong>${escapeHtml(w.productName || "")} (x${w.qty || 1})</strong><br/>
+                  <span>Warranty: ${w.warrantyMonths} Months · ${escapeHtml(statusText)}</span>
+                </td>
+                <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:800;">${escapeHtml(daysLabel)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;width:100%;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:900;">MS ADVANCED MOBICARE</h2>
+                <div style="font-size:11px;color:#475569;margin-top:2px;">KharddaSinga Badher Mukh Bazar, Near Swarupnagar Bridge, North 24 Parganas, WB · Ph: 9123360970 / 8013011282</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:14px;font-weight:900;">WARRANTY CLAIMS REPORT (A4)</div>
+                <div style="font-size:11px;color:#475569;">Printed: ${escapeHtml(formatDisplayDate(getTodayIsoDate()))}</div>
+              </div>
+            </div>
+
+            <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:11.5px;font-weight:800;color:#3730a3;">
+              Filter: ${escapeHtml(filterSummary)} · Total Items: ${itemsList.length}
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #cbd5e1;padding:6px;width:32px;text-align:center;">#</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Bill, Date &amp; Time</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Customer</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Product &amp; Status</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Days Left</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:16px;font-size:13px;font-weight:900;border-top:2px solid #0f172a;padding-top:8px;">
+              <span>Tab: ${warrantyClaimSubTab === "APPROVED" ? "Approved" : "Pending"}</span>
+              <span>Total Warranty Items: ${itemsList.length}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("generateWarrantyA4PdfBtn").addEventListener("click", () => {
+        const itemsForPdf = getFilteredWarrantyItemsForView();
+        if (itemsForPdf.length === 0) {
+          showToast("No warranty items found for PDF report");
+          return;
+        }
+        const parts = [`Tab: ${warrantyClaimSubTab === "APPROVED" ? "Approved" : "Pending"}`];
+        if (warrantyFromDate || warrantyToDate) {
+          parts.push(`Date: ${warrantyFromDate ? formatDisplayDate(warrantyFromDate) : "Start"} to ${warrantyToDate ? formatDisplayDate(warrantyToDate) : "Today"}`);
+        }
+        if (warrantySearchQuery.trim()) {
+          parts.push(`Search: ${warrantySearchQuery.trim()}`);
+        }
+        exportReportAsA4Pdf(`Warranty_Report_${getTodayIsoDate()}.pdf`, buildWarrantyReportA4PdfHtml(itemsForPdf, parts.join(" · ")), "printing-ledger", "ledgerReportPrintContainer");
+      });
+
       function openWarrantyFullPage() {
         closeDrawer();
         warrantyClaimSubTab = "PENDING";
@@ -7226,6 +7525,10 @@ renderAll();
           lowStockDrawerBadge.textContent = String(lowCount);
         }
         document.getElementById("drawerDamageCount").textContent = String(state.damagedProducts.length);
+        const auditBadge = document.getElementById("drawerAuditHistoryCount");
+        if (auditBadge) {
+          auditBadge.textContent = String(getAllAuditHistoryEntries().length);
+        }
         const orderBadge = document.getElementById("drawerDailyOrderCount");
         if (orderBadge) {
           const activeOrdersCount = (state.orders || []).filter((o) => (o.status || "PENDING") !== "DELIVERED").length;
@@ -7341,10 +7644,81 @@ renderAll();
         saleMobileGlassChoiceBtn.className = "warranty-choice-btn no-wrap" + (saleNameMode === "glass" ? " active-no" : "");
       }
 
+      function syncSplitPaymentAmounts(changedField) {
+        const summary = computeSalePaymentSummary();
+        const netAmt = Number(summary.netPayable) || 0;
+        const cashEl = document.getElementById("saleSplitCashAmountInput");
+        const onlineEl = document.getElementById("saleSplitOnlineAmountInput");
+        if (!cashEl || !onlineEl) return;
+
+        let cashVal = parseFloat(cashEl.value);
+        let onlineVal = parseFloat(onlineEl.value);
+        cashVal = Number.isNaN(cashVal) ? 0 : Math.max(0, cashVal);
+        onlineVal = Number.isNaN(onlineVal) ? 0 : Math.max(0, onlineVal);
+
+        if (changedField === "cash") {
+          if (cashVal > netAmt) {
+            cashVal = netAmt;
+            cashEl.value = String(cashVal);
+          }
+          onlineVal = Math.max(0, Number((netAmt - cashVal).toFixed(2)));
+          onlineEl.value = String(onlineVal);
+        } else if (changedField === "online") {
+          if (onlineVal > netAmt) {
+            onlineVal = netAmt;
+            onlineEl.value = String(onlineVal);
+          }
+          cashVal = Math.max(0, Number((netAmt - onlineVal).toFixed(2)));
+          cashEl.value = String(cashVal);
+        } else if (changedField === "init") {
+          if (cashVal === 0 && onlineVal === 0 && netAmt > 0) {
+            cashEl.value = "0";
+            onlineEl.value = String(netAmt);
+            cashVal = 0;
+            onlineVal = netAmt;
+          }
+        }
+
+        const totalSplitPaid = Number((cashVal + onlineVal).toFixed(2));
+        paidAmountManuallyEdited = true;
+        salePaidAmountInput.value = String(totalSplitPaid);
+        computeSalePaymentSummary();
+
+        const hintEl = document.getElementById("splitPaymentHintText");
+        if (hintEl) {
+          hintEl.textContent = `Cash: ${formatCurrency(cashVal)} · Online (QR): ${formatCurrency(onlineVal)}`;
+        }
+      }
+
       function setSalePaymentModeUI(mode) {
-        salePaymentMode = mode === "Cash" ? "Cash" : "Online";
+        if (mode === "Cash") salePaymentMode = "Cash";
+        else if (mode === "Cash + Online") salePaymentMode = "Cash + Online";
+        else salePaymentMode = "Online";
+
+        const splitBtn = document.getElementById("payModeSplitBtn");
+        const splitBox = document.getElementById("splitPaymentInputsBox");
+
         payModeOnlineBtn.className = "warranty-choice-btn no-wrap" + (salePaymentMode === "Online" ? " active-yes" : "");
+        payModeOnlineBtn.style.padding = "10px 6px";
+        payModeOnlineBtn.style.fontSize = "12.5px";
+
         payModeCashBtn.className = "warranty-choice-btn no-wrap" + (salePaymentMode === "Cash" ? " active-no" : "");
+        payModeCashBtn.style.padding = "10px 6px";
+        payModeCashBtn.style.fontSize = "12.5px";
+
+        if (splitBtn) {
+          splitBtn.className = "warranty-choice-btn no-wrap" + (salePaymentMode === "Cash + Online" ? " active-yes" : "");
+          splitBtn.style.padding = "10px 6px";
+          splitBtn.style.fontSize = "12.5px";
+        }
+
+        if (splitBox) {
+          splitBox.style.display = salePaymentMode === "Cash + Online" ? "flex" : "none";
+        }
+
+        if (salePaymentMode === "Cash + Online") {
+          syncSplitPaymentAmounts("init");
+        }
       }
 
       function renderCustomerLiveMatches() {
@@ -7585,41 +7959,49 @@ renderAll();
 
       function drawA5BillToCanvas(billRecord) {
         return new Promise((resolve) => {
-          const width = 1520;
-          const padOuter = 36;
+          // Exact portrait screenshot matching the on-screen A5 Bill Preview card
+          const width = 820;
+          const padOuter = 24;
           const cardX = padOuter;
           const cardY = padOuter;
           const cardW = width - padOuter * 2;
-          const innerPad = 40;
+          const innerPad = 32;
           const innerX = cardX + innerPad;
           const innerW = cardW - innerPad * 2;
 
-          // Measure dynamic table height
           const tmpCanvas = document.createElement("canvas");
           const tmpCtx = tmpCanvas.getContext("2d");
-          tmpCtx.font = "700 22px sans-serif";
 
-          const col1W = Math.floor(innerW * 0.06);
-          const col2W = Math.floor(innerW * 0.44);
-          const col3W = Math.floor(innerW * 0.12);
-          const col4W = Math.floor(innerW * 0.18);
-          const col5W = innerW - (col1W + col2W + col3W + col4W);
+          // Exact table column proportions matching A5 Bill Preview: # | Product Name | Qty | Rate | Amount
+          const col1W = 54;
+          const col3W = 74;
+          const col4W = 116;
+          const col5W = 132;
+          const col2W = innerW - (col1W + col3W + col4W + col5W);
 
-          const items = billRecord.items || [];
+          const items = Array.isArray(billRecord.items) ? billRecord.items : [];
           const preparedRows = items.map((it, idx) => {
             const unitPrice = Number(it.unitPrice) || 0;
             const amount = unitPrice * (Number(it.qty) || 1);
             const parts = [String(it.name || "")];
             if (it.itemNo) parts.push(`(#${it.itemNo})`);
             if (Number(it.warrantyMonths) > 0) parts.push(`[${it.warrantyMonths}M War.]`);
-            const nameLines = wrapCanvasLines(tmpCtx, parts.join(" "), col2W - 18);
-            const rowHeight = Math.max(64, nameLines.length * 28 + 20);
-            return { idx: idx + 1, nameLines, qty: String(it.qty), rateStr: formatCurrency(unitPrice), amtStr: formatCurrency(amount), rowHeight };
+            tmpCtx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            const nameLines = wrapCanvasLines(tmpCtx, parts.join(" "), col2W - 20);
+            const rowHeight = Math.max(76, nameLines.length * 29 + 28);
+            return {
+              idx: idx + 1,
+              nameLines,
+              qty: String(it.qty || 1),
+              rateStr: formatCurrency(unitPrice),
+              amtStr: formatCurrency(amount),
+              rowHeight
+            };
           });
 
-          const tableHeaderH = 68;
+          const tableHeaderH = 74;
           const itemsBodyH = preparedRows.reduce((s, r) => s + r.rowHeight, 0);
-          const estTotalH = 560 + tableHeaderH + itemsBodyH + 170;
+          const estTotalH = 620 + tableHeaderH + itemsBodyH + 320;
 
           const canvas = document.createElement("canvas");
           canvas.width = width;
@@ -7628,38 +8010,23 @@ renderAll();
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
 
-          // Outer subtle backdrop
-          ctx.fillStyle = "#f1f5f9";
+          // Clean white card background
+          ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, width, estTotalH);
 
-          // Card shadow & white card
-          ctx.save();
-          ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
-          ctx.shadowBlur = 24;
-          ctx.shadowOffsetY = 8;
-          ctx.fillStyle = "#ffffff";
-          drawRoundedRectPath(ctx, cardX, cardY, cardW, estTotalH - padOuter * 2, 24);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 2.5;
-          drawRoundedRectPath(ctx, cardX, cardY, cardW, estTotalH - padOuter * 2, 24);
-          ctx.stroke();
-
-          // Shop Title & Address (left)
-          let y = cardY + innerPad + 6;
-          const qrSize = 152;
+          // Top Header: Shop Name & Address (Left) + QR Code, Date & Bill No (Right)
+          let y = cardY + innerPad + 4;
+          const qrSize = 148;
           const qrX = innerX + innerW - qrSize;
-          const leftHeaderW = innerW - qrSize - 24;
+          const leftHeaderW = innerW - qrSize - 22;
 
           ctx.fillStyle = "#0f172a";
-          ctx.font = "900 32px sans-serif";
+          ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText("MS ADVANCED MOBICARE", innerX, y + 26);
 
           ctx.fillStyle = "#475569";
-          ctx.font = "600 20px sans-serif";
-          const addrText = "KharddaSinga Badher Mukh Bazar, Near Swarupnagar Bridge, North 24 Parganas, WB · Ph: 9123360970 / 8013011282 · A5";
+          ctx.font = "600 19px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          const addrText = "KharddaSinga Badher Mukh Bazar, Near Swarupnagar Bridge, North 24 Parganas, WB Ph: 9123360970 / 8013011282";
           const addrLines = wrapCanvasLines(ctx, addrText, leftHeaderW);
           let addrY = y + 56;
           addrLines.forEach((ln) => {
@@ -7667,8 +8034,9 @@ renderAll();
             addrY += 26;
           });
 
-          // QR Code + Date + Bill No (right)
-          const qrPayload = `DATE:${billRecord.dateDisplay}|BILL:${billRecord.billNo}`;
+          // QR Code matching on-screen A5 Bill Preview
+          const plainBillForQr = stripBillPrefixOnly(billRecord.billNo || "");
+          const qrPayload = `BILL:${plainBillForQr}|DATE:${billRecord.dateDisplay || ""}`;
           const qrMatrix = buildQrMatrix(qrPayload);
           const cellSize = qrSize / qrMatrix.length;
           for (let r = 0; r < qrMatrix.length; r++) {
@@ -7679,74 +8047,98 @@ renderAll();
               }
             }
           }
+
           ctx.textAlign = "center";
           ctx.fillStyle = "#334155";
-          ctx.font = "800 17px sans-serif";
+          ctx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(String(billRecord.dateDisplay || ""), qrX + qrSize / 2, y + qrSize + 22);
           ctx.fillText(String(billRecord.billNo || ""), qrX + qrSize / 2, y + qrSize + 44);
           ctx.textAlign = "left";
 
-          y = Math.max(addrY + 14, y + qrSize + 60);
+          y = Math.max(addrY + 18, y + qrSize + 60);
 
-          // Divider line
+          // Bold Horizontal Divider
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 3.5;
           ctx.beginPath();
           ctx.moveTo(innerX, y);
           ctx.lineTo(innerX + innerW, y);
           ctx.stroke();
-          y += 24;
+          y += 28;
 
-          // Customer & Bill Meta grid
+          // Customer & Bill Meta Section (Left: CUSTOMER / Name / Ph · Mode / Address | Right: BILL NO. / BillNo / Date / Time)
           const payMode = billRecord.paymentMode || "Online";
+          const timeText = getEntryTimeDisplay(billRecord);
+
           ctx.fillStyle = "#64748b";
-          ctx.font = "800 17px sans-serif";
+          ctx.font = "800 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText("CUSTOMER", innerX, y + 14);
           ctx.textAlign = "right";
           ctx.fillText("BILL NO.", innerX + innerW, y + 14);
           ctx.textAlign = "left";
 
-          const metaRowY = y + 44;
+          const metaRowY = y + 46;
           ctx.fillStyle = "#0f172a";
-          ctx.font = "900 25px sans-serif";
+          ctx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(String(billRecord.customerName || ""), innerX, metaRowY);
           ctx.textAlign = "right";
-          ctx.font = "900 23px sans-serif";
+          ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(String(billRecord.billNo || ""), innerX + innerW, metaRowY);
           ctx.textAlign = "left";
 
           const subMetaY = metaRowY + 32;
-          ctx.font = "700 20px sans-serif";
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillStyle = "#475569";
           ctx.fillText(`Ph: ${billRecord.mobile || ""} · ${payMode}`, innerX, subMetaY);
           ctx.textAlign = "right";
-          ctx.fillStyle = "#334155";
           ctx.fillText(`Date: ${billRecord.dateDisplay || ""}`, innerX + innerW, subMetaY);
           ctx.textAlign = "left";
 
-          const addrMetaY = subMetaY + 28;
+          const thirdMetaY = subMetaY + 30;
           ctx.fillStyle = "#475569";
-          ctx.font = "600 20px sans-serif";
-          ctx.fillText(String(billRecord.address || ""), innerX, addrMetaY);
+          ctx.font = "600 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          const custAddrLines = wrapCanvasLines(ctx, String(billRecord.address || ""), innerW - 250);
+          let leftAddrEndY = thirdMetaY;
+          custAddrLines.forEach((aln) => {
+            ctx.fillText(aln, innerX, leftAddrEndY);
+            leftAddrEndY += 26;
+          });
 
-          // Table Header
-          const tTop = addrMetaY + 24;
+          ctx.textAlign = "right";
+          ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          ctx.fillText(`Time: ${timeText}`, innerX + innerW, thirdMetaY);
+          ctx.textAlign = "left";
+
+          // Items Table
+          const tTop = Math.max(leftAddrEndY, thirdMetaY + 14) + 18;
           ctx.fillStyle = "#f8fafc";
           ctx.fillRect(innerX, tTop, innerW, tableHeaderH);
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 2;
           ctx.strokeRect(innerX, tTop, innerW, tableHeaderH);
 
+          // Vertical header borders
+          ctx.beginPath();
+          ctx.moveTo(innerX + col1W, tTop);
+          ctx.lineTo(innerX + col1W, tTop + tableHeaderH);
+          ctx.moveTo(innerX + col1W + col2W, tTop);
+          ctx.lineTo(innerX + col1W + col2W, tTop + tableHeaderH);
+          ctx.moveTo(innerX + col1W + col2W + col3W, tTop);
+          ctx.lineTo(innerX + col1W + col2W + col3W, tTop + tableHeaderH);
+          ctx.moveTo(innerX + col1W + col2W + col3W + col4W, tTop);
+          ctx.lineTo(innerX + col1W + col2W + col3W + col4W, tTop + tableHeaderH);
+          ctx.stroke();
+
           ctx.fillStyle = "#0f172a";
-          ctx.font = "800 20px sans-serif";
-          ctx.fillText("#", innerX + 10, tTop + 40);
-          ctx.fillText("Product Name", innerX + col1W + 10, tTop + 28);
-          ctx.fillText("Name", innerX + col1W + 10, tTop + 54);
+          ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          ctx.fillText("#", innerX + 16, tTop + 44);
+          ctx.fillText("Product", innerX + col1W + 12, tTop + 31);
+          ctx.fillText("Name", innerX + col1W + 12, tTop + 57);
           ctx.textAlign = "center";
-          ctx.fillText("Qty", innerX + col1W + col2W + col3W / 2, tTop + 40);
+          ctx.fillText("Qty", innerX + col1W + col2W + col3W / 2, tTop + 44);
           ctx.textAlign = "right";
-          ctx.fillText("Rate", innerX + col1W + col2W + col3W + col4W - 10, tTop + 40);
-          ctx.fillText("Amount", innerX + innerW - 10, tTop + 40);
+          ctx.fillText("Rate", innerX + col1W + col2W + col3W + col4W - 12, tTop + 44);
+          ctx.fillText("Amount", innerX + innerW - 12, tTop + 44);
           ctx.textAlign = "left";
 
           let curY = tTop + tableHeaderH;
@@ -7755,7 +8147,6 @@ renderAll();
             ctx.lineWidth = 2;
             ctx.strokeRect(innerX, curY, innerW, row.rowHeight);
 
-            // Column borders
             ctx.beginPath();
             ctx.moveTo(innerX + col1W, curY);
             ctx.lineTo(innerX + col1W, curY + row.rowHeight);
@@ -7767,32 +8158,35 @@ renderAll();
             ctx.lineTo(innerX + col1W + col2W + col3W + col4W, curY + row.rowHeight);
             ctx.stroke();
 
+            const midY = curY + row.rowHeight / 2 + 7;
             ctx.fillStyle = "#334155";
-            ctx.font = "700 21px sans-serif";
-            ctx.fillText(String(row.idx), innerX + 12, curY + 38);
+            ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            ctx.fillText(String(row.idx), innerX + 16, midY);
 
             ctx.fillStyle = "#0f172a";
-            ctx.font = "700 21px sans-serif";
-            let ly = curY + 32;
+            ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            const textBlockH = row.nameLines.length * 29;
+            let ly = curY + (row.rowHeight - textBlockH) / 2 + 22;
             row.nameLines.forEach((nl) => {
-              ctx.fillText(nl, innerX + col1W + 10, ly);
-              ly += 27;
+              ctx.fillText(nl, innerX + col1W + 12, ly);
+              ly += 29;
             });
 
             ctx.textAlign = "center";
-            ctx.font = "900 21px sans-serif";
-            ctx.fillText(row.qty, innerX + col1W + col2W + col3W / 2, curY + 38);
+            ctx.font = "900 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            ctx.fillText(row.qty, innerX + col1W + col2W + col3W / 2, midY);
 
             ctx.textAlign = "right";
-            ctx.font = "700 21px sans-serif";
-            ctx.fillText(row.rateStr, innerX + col1W + col2W + col3W + col4W - 10, curY + 38);
-            ctx.font = "900 21px sans-serif";
-            ctx.fillText(row.amtStr, innerX + innerW - 10, curY + 38);
+            ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            ctx.fillText(row.rateStr, innerX + col1W + col2W + col3W + col4W - 12, midY);
+            ctx.font = "900 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            ctx.fillText(row.amtStr, innerX + innerW - 12, midY);
             ctx.textAlign = "left";
 
             curY += row.rowHeight;
           });
 
+          // Right-Aligned Summary Section (Discount / Total / Paid / Due)
           const netAmount = billRecord.totalAmount !== undefined ? Number(billRecord.totalAmount) : 0;
           const paidAmt = billRecord.paidAmount !== undefined ? Number(billRecord.paidAmount) : netAmount;
           const dueAmt = billRecord.dueAmount !== undefined ? Number(billRecord.dueAmount) : Math.max(0, netAmount - paidAmt);
@@ -7802,91 +8196,90 @@ renderAll();
           let sumY = curY + 34;
           ctx.textAlign = "right";
           if (discAmt > 0 || discPct > 0) {
-            ctx.fillStyle = "#334155";
-            ctx.font = "800 22px sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
             ctx.fillText(`Discount: ${formatCurrency(discAmt)} (${discPct.toFixed(2)}%)`, innerX + innerW, sumY);
             sumY += 34;
           }
 
           ctx.fillStyle = "#0f172a";
-          ctx.font = "900 26px sans-serif";
+          ctx.font = "900 25px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(`Total: ${formatCurrency(netAmount)}`, innerX + innerW, sumY);
-          sumY += 36;
+          sumY += 34;
 
           ctx.fillStyle = "#059669";
-          ctx.font = "900 25px sans-serif";
+          ctx.font = "900 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(`Paid (${payMode}): ${formatCurrency(paidAmt)}`, innerX + innerW, sumY);
-          sumY += 36;
+          sumY += 34;
 
           ctx.fillStyle = "#e11d48";
-          ctx.font = "900 25px sans-serif";
+          ctx.font = "900 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
           ctx.fillText(`Due: ${formatCurrency(dueAmt)}`, innerX + innerW, sumY);
           ctx.textAlign = "left";
 
           const hasWarrantyBillCanvas = items.some((it) => Number(it.warrantyMonths) > 0);
           const tcArrCanvas = Array.isArray(state.termsAndConditions) ? state.termsAndConditions : [];
           if (hasWarrantyBillCanvas && tcArrCanvas.length > 0) {
-            let tcY = sumY + 34;
-            ctx.strokeStyle = "#cbd5e1";
+            let tcY = sumY + 30;
+            ctx.strokeStyle = "#94a3b8";
             ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
             ctx.beginPath();
-            ctx.moveTo(innerX, tcY - 12);
-            ctx.lineTo(innerX + innerW, tcY - 12);
+            ctx.moveTo(innerX, tcY - 10);
+            ctx.lineTo(innerX + innerW, tcY - 10);
             ctx.stroke();
+            ctx.setLineDash([]);
 
             ctx.fillStyle = "#0f172a";
-            ctx.font = "900 19px sans-serif";
-            ctx.fillText("Terms & Conditions:", innerX, tcY + 12);
+            ctx.font = "900 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            ctx.fillText("Terms & Conditions:", innerX, tcY + 14);
             tcY += 36;
 
             ctx.fillStyle = "#334155";
-            ctx.font = "700 18px sans-serif";
+            ctx.font = "700 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
             tcArrCanvas.forEach((tText, tIdx) => {
               const wrapped = wrapCanvasLines(ctx, `${tIdx + 1}. ${tText}`, innerW);
               wrapped.forEach((wLine) => {
                 ctx.fillText(wLine, innerX, tcY);
-                tcY += 24;
+                tcY += 23;
               });
             });
             sumY = tcY;
           }
 
-          const minLandscapeH = 980;
-          const computedCardH = (sumY + innerPad + 14) - cardY;
-          const finalCardH = Math.max(minLandscapeH - padOuter * 2, computedCardH);
+          const finalCardH = Math.max(680, (sumY + innerPad + 12) - cardY);
           const finalCanvasH = finalCardH + padOuter * 2;
 
-          // Redraw card frame with exact landscape height so border & shadow fit cleanly
+          // Final crisp card frame matching the on-screen A5 Bill Preview card
           const finalCanvas = document.createElement("canvas");
           finalCanvas.width = width;
           finalCanvas.height = finalCanvasH;
           const fCtx = finalCanvas.getContext("2d");
           fCtx.imageSmoothingEnabled = true;
           fCtx.imageSmoothingQuality = "high";
-          fCtx.fillStyle = "#f1f5f9";
+
+          fCtx.fillStyle = "#f8fafc";
           fCtx.fillRect(0, 0, width, finalCanvasH);
+
           fCtx.save();
-          fCtx.shadowColor = "rgba(15, 23, 42, 0.12)";
-          fCtx.shadowBlur = 24;
-          fCtx.shadowOffsetY = 8;
+          fCtx.shadowColor = "rgba(15, 23, 42, 0.10)";
+          fCtx.shadowBlur = 20;
+          fCtx.shadowOffsetY = 6;
           fCtx.fillStyle = "#ffffff";
           drawRoundedRectPath(fCtx, cardX, cardY, cardW, finalCardH, 24);
           fCtx.fill();
           fCtx.restore();
-          fCtx.strokeStyle = "#cbd5e1";
-          fCtx.lineWidth = 2.5;
-          drawRoundedRectPath(fCtx, cardX, cardY, cardW, finalCardH, 24);
-          fCtx.stroke();
 
-          // Copy header + table + summary from working canvas onto rounded white landscape card
           fCtx.save();
-          drawRoundedRectPath(fCtx, cardX + 2, cardY + 2, cardW - 4, finalCardH - 4, 22);
+          drawRoundedRectPath(fCtx, cardX + 1, cardY + 1, cardW - 2, finalCardH - 2, 23);
           fCtx.clip();
-          // Clear outer gray background inside card
-          fCtx.fillStyle = "#ffffff";
-          fCtx.fillRect(cardX, cardY, cardW, finalCardH);
           fCtx.drawImage(canvas, cardX, cardY, cardW, finalCardH, cardX, cardY, cardW, finalCardH);
           fCtx.restore();
+
+          fCtx.strokeStyle = "#cbd5e1";
+          fCtx.lineWidth = 3;
+          drawRoundedRectPath(fCtx, cardX, cardY, cardW, finalCardH, 24);
+          fCtx.stroke();
 
           finalCanvas.toBlob((blob) => resolve(blob), "image/png", 1.0);
         });
@@ -7900,38 +8293,104 @@ renderAll();
         });
       }
 
+      async function saveBillPngToNativeFile(fileName, blob) {
+        if (!blob || !window.cordova || !window.resolveLocalFileSystemURL || !window.cordova.file) {
+          return null;
+        }
+        const dirs = [
+          window.cordova.file.externalCacheDirectory,
+          window.cordova.file.externalDataDirectory,
+          window.cordova.file.cacheDirectory,
+          window.cordova.file.dataDirectory
+        ].filter(Boolean);
+
+        for (const dirUrl of dirs) {
+          try {
+            const nativeUrl = await new Promise((resolve, reject) => {
+              window.resolveLocalFileSystemURL(
+                dirUrl,
+                (dirEntry) => {
+                  dirEntry.getFile(
+                    fileName,
+                    { create: true, exclusive: false },
+                    (fileEntry) => {
+                      fileEntry.createWriter(
+                        (writer) => {
+                          writer.onwriteend = () => {
+                            resolve(typeof fileEntry.toNativeURL === "function" ? fileEntry.toNativeURL() : fileEntry.toURL());
+                          };
+                          writer.onerror = reject;
+                          writer.write(blob);
+                        },
+                        reject
+                      );
+                    },
+                    reject
+                  );
+                },
+                reject
+              );
+            });
+            if (nativeUrl) return nativeUrl;
+          } catch (e) {}
+        }
+        return null;
+      }
+
       async function shareCurrentBillScreenshot(autoTriggered) {
         if (!currentPreviewBillRecord) return;
         const billRecord = currentPreviewBillRecord;
         const blob = await drawA5BillToCanvas(billRecord);
-        const fileName = `A5-${billRecord.billNo}-${billRecord.customerName.replace(/\s+/g, "_")}.png`;
+        const safeCust = String(billRecord.customerName || "Customer").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const fileName = `A5-${billRecord.billNo || "BILL"}-${safeCust}.png`;
         const digitsOnly = String(billRecord.mobile || "").replace(/\D/g, "");
         const waPhone = digitsOnly.length === 10 ? `91${digitsOnly}` : digitsOnly;
         const imgFile = blob && typeof File !== "undefined" ? new File([blob], fileName, { type: "image/png" }) : null;
 
-        // 1. Cordova Android APK: share image directly to customer's WhatsApp number (image only, no extra text)
+        // 1. Cordova Android APK: share PNG screenshot directly to customer's WhatsApp number
         if (blob && window.plugins && window.plugins.socialsharing) {
           try {
-            const base64Img = await blobToBase64DataUrl(blob);
+            const nativePngUrl = await saveBillPngToNativeFile(fileName, blob);
+            const sharePayloadUrl = nativePngUrl || (await blobToBase64DataUrl(blob));
+
             if (waPhone && typeof window.plugins.socialsharing.shareViaWhatsAppToPhone === "function") {
-              window.plugins.socialsharing.shareViaWhatsAppToPhone(
-                waPhone,
-                "",
-                base64Img,
-                null,
-                () => showToast(`Bill image shared to ${billRecord.mobile}`),
-                () => {
-                  window.location.href = `whatsapp://send?phone=${waPhone}`;
-                }
-              );
+              await new Promise((resolveShare) => {
+                window.plugins.socialsharing.shareViaWhatsAppToPhone(
+                  waPhone,
+                  "",
+                  sharePayloadUrl,
+                  null,
+                  () => {
+                    showToast(`Bill screenshot shared to ${billRecord.mobile}`);
+                    resolveShare(true);
+                  },
+                  () => {
+                    if (typeof window.plugins.socialsharing.shareViaWhatsApp === "function") {
+                      window.plugins.socialsharing.shareViaWhatsApp(
+                        "",
+                        sharePayloadUrl,
+                        null,
+                        () => showToast(`Bill screenshot shared (${billRecord.mobile})`),
+                        () => {
+                          window.location.href = `whatsapp://send?phone=${waPhone}`;
+                        }
+                      );
+                    } else {
+                      window.location.href = `whatsapp://send?phone=${waPhone}`;
+                    }
+                    resolveShare(false);
+                  }
+                );
+              });
               return;
             }
+
             if (typeof window.plugins.socialsharing.shareViaWhatsApp === "function") {
               window.plugins.socialsharing.shareViaWhatsApp(
                 "",
-                base64Img,
+                sharePayloadUrl,
                 null,
-                () => showToast(`Bill image shared (${billRecord.mobile})`),
+                () => showToast(`Bill screenshot shared (${billRecord.mobile})`),
                 () => {
                   if (waPhone) window.location.href = `whatsapp://send?phone=${waPhone}`;
                 }
@@ -7941,7 +8400,7 @@ renderAll();
           } catch (cordovaErr) {}
         }
 
-        // 2. Web Share API with PNG image file first so image is actually attached/shared (never text-only)
+        // 2. Web Share API with PNG screenshot file
         if (imgFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [imgFile] }))) {
           try {
             if (waPhone && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
@@ -7952,14 +8411,14 @@ renderAll();
             await navigator.share({
               files: [imgFile]
             });
-            showToast(`Bill image shared (${billRecord.mobile || "Bill"})`);
+            showToast(`Bill screenshot shared (${billRecord.mobile || "Bill"})`);
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
           }
         }
 
-        // 3. Copy PNG image to clipboard & open customer WhatsApp chat without text parameter
+        // 3. Copy PNG screenshot to clipboard & open customer WhatsApp chat
         let copiedImage = false;
         if (blob && navigator.clipboard && typeof ClipboardItem !== "undefined") {
           try {
@@ -7971,7 +8430,7 @@ renderAll();
         if (waPhone) {
           showToast(
             copiedImage
-              ? `Bill image copied — paste in ${billRecord.mobile} WhatsApp`
+              ? `Bill screenshot copied — paste in ${billRecord.mobile} WhatsApp`
               : `Opening WhatsApp for ${billRecord.mobile}`
           );
           setTimeout(() => {
@@ -7980,7 +8439,7 @@ renderAll();
           return;
         }
 
-        showToast("Unable to share bill image on this device");
+        showToast("Unable to share bill screenshot on this device");
       }
 
       function openA4BillModal(billRecord) {
@@ -8429,10 +8888,27 @@ renderAll();
         }
       }
 
+      function renderActiveTabView(tabName) {
+        try {
+          if (tabName === "home") renderHome();
+          else if (tabName === "products") renderAllProducts();
+          else if (tabName === "categories") renderCategoriesTab();
+          else if (tabName === "settings") {
+            syncSettingsPasswordUI();
+            syncBluetoothPrinterUI();
+            syncTermsConditionsUI();
+            syncPaymentQrSettingsUI();
+            syncDarkModeUI();
+          }
+          renderCartUI();
+        } catch (e) {}
+      }
+
       function switchTab(tabName) {
         if (!TAB_ORDER.includes(tabName)) return;
         const prevIndex = TAB_ORDER.indexOf(activeTab);
         const nextIndex = TAB_ORDER.indexOf(tabName);
+        const isSameTab = activeTab === tabName;
         const slideClass = nextIndex >= prevIndex ? "slide-from-right" : "slide-from-left";
 
         if (tabName !== "categories") {
@@ -8440,14 +8916,8 @@ renderAll();
         }
 
         activeTab = tabName;
-        document.querySelectorAll(".tab-panel").forEach((panel) => {
-          panel.classList.remove("active", "slide-from-right", "slide-from-left");
-          if (panel.id === "tab-" + tabName) {
-            panel.classList.add("active");
-            void panel.offsetWidth;
-            panel.classList.add(slideClass);
-          }
-        });
+
+        // Update bottom nav active state & header controls immediately
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
         });
@@ -8455,7 +8925,22 @@ renderAll();
         if (sortHeaderGroup) {
           sortHeaderGroup.style.display = tabName === "products" ? "inline-flex" : "none";
         }
-        renderAll();
+
+        // Toggle active panel & trigger horizontal slide animation
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.remove("slide-from-right", "slide-from-left");
+          if (panel.id === "tab-" + tabName) {
+            panel.classList.add("active");
+            if (!isSameTab) {
+              void panel.offsetWidth;
+              panel.classList.add(slideClass);
+            }
+          } else {
+            panel.classList.remove("active");
+          }
+        });
+
+        renderActiveTabView(tabName);
         requestAnimationFrame(syncStickyHeaderOffset);
       }
 
@@ -9013,6 +9498,315 @@ renderAll();
         syncPlusButtonModalState();
       }
 
+      let activeHistoryProductId = null;
+      let luhFilterType = "ALL";
+
+      function recordProductHistoryEntry(params) {
+        if (!params || !params.productId) return;
+        if (!Array.isArray(state.stockHistory)) state.stockHistory = [];
+        const nowMs = params.timestampMs || Date.now();
+        const dtObj = new Date(nowMs);
+        const yyyy = dtObj.getFullYear();
+        const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
+        const dd = String(dtObj.getDate()).padStart(2, "0");
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+        const dateDisplay = formatDisplayDate(isoDate);
+        const timeDisplay = formatCurrentTimeWithSeconds(dtObj);
+
+        state.stockHistory.unshift({
+          id: "sh_" + nowMs + "_" + Math.random().toString(36).slice(2, 6),
+          productId: params.productId,
+          itemNo: params.itemNo || "",
+          productName: params.productName || "",
+          actionType: params.actionType || "STOCK_ADD", // STOCK_ADD | STOCK_REDUCE | SALE | SALE_EDIT | SALE_DELETE | RETURN
+          qtyChange: Number(params.qtyChange) || 0,
+          prevStock: Number(params.prevStock) || 0,
+          newStock: Number(params.newStock) || 0,
+          customerName: params.customerName || "",
+          customerMobile: params.customerMobile || "",
+          customerAddress: params.customerAddress || "",
+          billNo: params.billNo || "",
+          unitPrice: Number(params.unitPrice) || 0,
+          totalAmount: Number(params.totalAmount) || 0,
+          paymentMode: params.paymentMode || "",
+          note: params.note || "",
+          timestampMs: nowMs,
+          isoDate,
+          dateDisplay,
+          timeDisplay
+        });
+      }
+
+      function buildCombinedProductHistory(productId) {
+        const item = state.products.find((p) => p.id === productId);
+        if (!item) return [];
+        const entries = [];
+        const explicitLogs = (Array.isArray(state.stockHistory) ? state.stockHistory : []).filter(
+          (h) => h.productId === productId
+        );
+
+        explicitLogs.forEach((h) => {
+          entries.push({ ...h });
+        });
+
+        // Also include legacy ledger sales if not already logged in stockHistory
+        const loggedBillKeys = new Set(
+          explicitLogs
+            .filter((h) => h.actionType === "SALE" && h.billNo)
+            .map((h) => `${h.billNo}_${h.productId}`)
+        );
+
+        (Array.isArray(state.ledger) ? state.ledger : []).forEach((led) => {
+          if (!Array.isArray(led.items)) return;
+          led.items.forEach((it, idx) => {
+            const matchesProd =
+              it.productId === productId ||
+              (item.itemNo && it.itemNo === item.itemNo) ||
+              (String(it.name || "").trim().toLowerCase() === String(item.name || "").trim().toLowerCase());
+            if (!matchesProd) return;
+            const bKey = `${led.billNo || led.id}_${productId}`;
+            if (loggedBillKeys.has(bKey)) return;
+
+            const qtySold = Math.max(1, Number(it.qty) || 1);
+            const uPrice = Number(it.unitPrice) || 0;
+            const idTsMatch = String(led.id || "").match(/(\d{12,13})/);
+            const fallbackMs = idTsMatch ? parseInt(idTsMatch[1], 10) : 0;
+            entries.push({
+              id: `legacy_sale_${led.id}_${idx}`,
+              productId,
+              itemNo: item.itemNo || "",
+              productName: it.name || item.name,
+              actionType: "SALE",
+              qtyChange: qtySold,
+              prevStock: null,
+              newStock: null,
+              customerName: led.customerName || "",
+              customerMobile: led.mobile || "",
+              customerAddress: led.address || "",
+              billNo: led.billNo || "",
+              unitPrice: uPrice,
+              totalAmount: uPrice * qtySold,
+              paymentMode: led.paymentMode || "",
+              note: "Product Sold",
+              timestampMs: fallbackMs,
+              isoDate: led.isoDate || toComparableIsoDate(led.dateDisplay || led.dateStr),
+              dateDisplay: led.dateDisplay || led.dateStr || formatDisplayDate(led.isoDate || ""),
+              timeDisplay: getEntryTimeDisplay(led)
+            });
+          });
+        });
+
+        // If no explicit initial add entry exists yet, include product's initial Entry Date record
+        const hasInitialEntry = explicitLogs.some((h) => h.actionType === "INITIAL_ADD");
+        if (!hasInitialEntry) {
+          const idTsMatch = String(item.id || "").match(/(\d{12,13})/);
+          const createdMs = Number(item.createdAt) || (idTsMatch ? parseInt(idTsMatch[1], 10) : 0);
+          if (createdMs > 0) {
+            const dtObj = new Date(createdMs);
+            const yyyy = dtObj.getFullYear();
+            const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
+            const dd = String(dtObj.getDate()).padStart(2, "0");
+            const isoD = `${yyyy}-${mm}-${dd}`;
+            const initialQty = (Number(item.stockQty) || 0) + (Number(item.saleQty) || 0);
+            entries.push({
+              id: `init_${item.id}`,
+              productId: item.id,
+              itemNo: item.itemNo || "",
+              productName: item.name,
+              actionType: "INITIAL_ADD",
+              qtyChange: initialQty > 0 ? initialQty : (Number(item.stockQty) || 0),
+              prevStock: 0,
+              newStock: initialQty > 0 ? initialQty : (Number(item.stockQty) || 0),
+              customerName: "",
+              customerMobile: "",
+              customerAddress: "",
+              billNo: "",
+              unitPrice: Number(item.price) || 0,
+              totalAmount: 0,
+              paymentMode: "",
+              note: "Initial Product Entry",
+              timestampMs: createdMs,
+              isoDate: isoD,
+              dateDisplay: formatDisplayDate(isoD),
+              timeDisplay: formatCurrentTimeWithSeconds(dtObj)
+            });
+          }
+        }
+
+        entries.sort((a, b) => (Number(b.timestampMs) || 0) - (Number(a.timestampMs) || 0));
+        return entries;
+      }
+
+      function renderLastUpdateHistoryFullPage() {
+        const item = state.products.find((p) => p.id === activeHistoryProductId);
+        const headerBox = document.getElementById("lastUpdateHistoryProductHeader");
+        const summaryGrid = document.getElementById("lastUpdateHistorySummaryGrid");
+        const listEl = document.getElementById("lastUpdateHistoryList");
+        const countBadge = document.getElementById("lastUpdateHistoryCountBadge");
+
+        const allBtn = document.getElementById("luhFilterAllBtn");
+        const addBtn = document.getElementById("luhFilterAddBtn");
+        const saleBtn = document.getElementById("luhFilterSaleBtn");
+        if (allBtn) allBtn.className = "warranty-choice-btn no-wrap" + (luhFilterType === "ALL" ? " active-yes" : "");
+        if (addBtn) addBtn.className = "warranty-choice-btn no-wrap" + (luhFilterType === "ADD" ? " active-yes" : "");
+        if (saleBtn) saleBtn.className = "warranty-choice-btn no-wrap" + (luhFilterType === "SALE" ? " active-yes" : "");
+
+        if (!item) {
+          if (headerBox) headerBox.innerHTML = `<div class="detail-kv-val">Product not found</div>`;
+          if (listEl) listEl.innerHTML = "";
+          return;
+        }
+
+        if (headerBox) {
+          headerBox.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="min-width:0;flex:1;">
+                <div class="detail-kv-label" style="color:#3730a3;">${item.itemNo ? `#${escapeHtml(item.itemNo)} · ` : ""}${escapeHtml(item.category)}${item.company ? ` (${escapeHtml(item.company)})` : ""}</div>
+                <div class="detail-kv-val word-wrap-clean" style="font-size:15px;margin-top:2px;">${escapeHtml(item.name)}</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="qty-box stock-ok no-wrap">Stock: <strong>${Number(item.stockQty) || 0}</strong></span>
+                <span class="qty-box sale-box no-wrap" style="margin-left:4px;">Sale: <strong>${Number(item.saleQty) || 0}</strong></span>
+              </div>
+            </div>
+          `;
+        }
+
+        const allLogs = buildCombinedProductHistory(item.id);
+        const totalAddedPcs = allLogs
+          .filter((h) => h.actionType === "INITIAL_ADD" || h.actionType === "STOCK_ADD" || h.actionType === "RETURN" || h.actionType === "SALE_DELETE")
+          .reduce((s, h) => s + Math.max(0, Number(h.qtyChange) || 0), 0);
+        const totalSoldPcs = allLogs
+          .filter((h) => h.actionType === "SALE")
+          .reduce((s, h) => s + Math.max(0, Number(h.qtyChange) || 0), 0);
+
+        if (summaryGrid) {
+          summaryGrid.innerHTML = `
+            <div class="stat-card" style="background:#ecfdf5;border-color:#6ee7b7;padding:10px 8px;">
+              <p class="stat-label no-wrap" style="color:#065f46;font-size:10px;">Total Added</p>
+              <p class="stat-value emerald no-wrap" style="font-size:17px;">+${totalAddedPcs} Pcs</p>
+            </div>
+            <div class="stat-card" style="background:#fdf2f8;border-color:#f9a8d4;padding:10px 8px;">
+              <p class="stat-label no-wrap" style="color:#9d174d;font-size:10px;">Total Sold</p>
+              <p class="stat-value no-wrap" style="font-size:17px;color:#be185d;">${totalSoldPcs} Pcs</p>
+            </div>
+            <div class="stat-card" style="background:#eef2ff;border-color:#c7d2fe;padding:10px 8px;">
+              <p class="stat-label no-wrap" style="color:#3730a3;font-size:10px;">Current Stock</p>
+              <p class="stat-value indigo no-wrap" style="font-size:17px;">${Number(item.stockQty) || 0} Pcs</p>
+            </div>
+          `;
+        }
+
+        const filteredLogs = allLogs.filter((h) => {
+          if (luhFilterType === "ADD") {
+            return h.actionType === "INITIAL_ADD" || h.actionType === "STOCK_ADD" || h.actionType === "STOCK_REDUCE" || h.actionType === "RETURN" || h.actionType === "SALE_DELETE";
+          }
+          if (luhFilterType === "SALE") {
+            return h.actionType === "SALE";
+          }
+          return true;
+        });
+
+        if (countBadge) {
+          countBadge.textContent = `${filteredLogs.length} ${filteredLogs.length === 1 ? "Record" : "Records"}`;
+        }
+
+        if (!listEl) return;
+        if (filteredLogs.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">No History Records</div>
+              <p class="empty-desc">No stock additions or sales recorded for this filter yet.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filteredLogs
+          .map((h) => {
+            const isSale = h.actionType === "SALE";
+            const isReduce = h.actionType === "STOCK_REDUCE";
+            const isInitial = h.actionType === "INITIAL_ADD";
+            const isReturnOrDel = h.actionType === "RETURN" || h.actionType === "SALE_DELETE";
+
+            let borderCol = "#059669";
+            let badgeHtml = `<span class="warranty-badge-yes no-wrap">+${Math.abs(Number(h.qtyChange) || 0)} Pcs Added</span>`;
+            let actionHeading = isInitial ? "Initial Stock Added" : "Stock Added";
+
+            if (isSale) {
+              borderCol = "#db2777";
+              badgeHtml = `<span class="price-pill no-wrap">-${Math.abs(Number(h.qtyChange) || 0)} Pcs Sold</span>`;
+              actionHeading = "Product Sold";
+            } else if (isReduce) {
+              borderCol = "#e11d48";
+              badgeHtml = `<span class="warranty-days-pill expired no-wrap">-${Math.abs(Number(h.qtyChange) || 0)} Pcs Reduced</span>`;
+              actionHeading = "Stock Reduced";
+            } else if (isReturnOrDel) {
+              borderCol = "#4f46e5";
+              badgeHtml = `<span class="item-no-pill no-wrap">+${Math.abs(Number(h.qtyChange) || 0)} Pcs Restored</span>`;
+              actionHeading = h.actionType === "SALE_DELETE" ? "Bill Deleted (Stock Restored)" : "Customer Return";
+            }
+
+            const stockTransitionHtml =
+              h.prevStock !== null && h.prevStock !== undefined && h.newStock !== null && h.newStock !== undefined
+                ? `<div class="live-match-sub" style="margin-top:4px;font-weight:700;color:#334155;">Stock Change: <strong>${h.prevStock}</strong> &rarr; <strong style="color:#059669;">${h.newStock}</strong></div>`
+                : "";
+
+            const customerDetailsHtml = isSale
+              ? `<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;display:flex;flex-direction:column;gap:3px;">
+                   <div style="font-size:12.5px;font-weight:800;color:#9d174d;">Buyer: ${escapeHtml(h.customerName || "Unknown")}</div>
+                   ${h.customerMobile ? `<div style="font-size:12px;font-weight:700;color:#334155;">Mobile: <strong>${escapeHtml(h.customerMobile)}</strong></div>` : ""}
+                   ${h.customerAddress ? `<div style="font-size:11.5px;font-weight:600;color:#475569;" class="word-wrap-clean">Address: ${escapeHtml(h.customerAddress)}</div>` : ""}
+                   <div style="font-size:11.5px;font-weight:800;color:#4f46e5;">${h.billNo ? `Bill: ${escapeHtml(h.billNo)} · ` : ""}Amount: ${formatCurrency(h.totalAmount || ((Number(h.unitPrice) || 0) * (Number(h.qtyChange) || 1)))}${h.paymentMode ? ` (${escapeHtml(h.paymentMode)})` : ""}</div>
+                 </div>`
+              : (h.note ? `<div class="live-match-sub" style="margin-top:3px;">${escapeHtml(h.note)}</div>` : "");
+
+            return `
+              <div class="warranty-item-card" style="border-left-color:${borderCol};">
+                <div class="warranty-item-top">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:14px;font-weight:900;color:var(--text-main);">${escapeHtml(actionHeading)}</div>
+                    <div style="font-size:12px;font-weight:800;color:#4f46e5;margin-top:3px;">
+                      Date: ${escapeHtml(h.dateDisplay || "—")} &nbsp;·&nbsp; Time: ${escapeHtml(h.timeDisplay || "—")}
+                    </div>
+                  </div>
+                  ${badgeHtml}
+                </div>
+                ${stockTransitionHtml}
+                ${customerDetailsHtml}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function openLastUpdateHistoryFullPage(productId) {
+        activeHistoryProductId = productId;
+        luhFilterType = "ALL";
+        renderLastUpdateHistoryFullPage();
+        document.getElementById("lastUpdateHistoryFullPage").classList.add("open");
+        syncPlusButtonModalState();
+      }
+
+      function closeLastUpdateHistoryFullPage() {
+        document.getElementById("lastUpdateHistoryFullPage").classList.remove("open");
+        syncPlusButtonModalState();
+      }
+
+      document.getElementById("closeLastUpdateHistoryPageBtn").addEventListener("click", closeLastUpdateHistoryFullPage);
+      document.getElementById("luhFilterAllBtn").addEventListener("click", () => {
+        luhFilterType = "ALL";
+        renderLastUpdateHistoryFullPage();
+      });
+      document.getElementById("luhFilterAddBtn").addEventListener("click", () => {
+        luhFilterType = "ADD";
+        renderLastUpdateHistoryFullPage();
+      });
+      document.getElementById("luhFilterSaleBtn").addEventListener("click", () => {
+        luhFilterType = "SALE";
+        renderLastUpdateHistoryFullPage();
+      });
+
       // Product Details Modal
       function openProductDetails(productId) {
         const item = state.products.find((p) => p.id === productId);
@@ -9101,6 +9895,13 @@ renderAll();
               <div class="detail-kv-label no-wrap">Last Update</div>
               <div id="detailLastUpdateBoxVal" class="detail-kv-val" style="font-size:13.5px;line-height:1.35;color:#4f46e5;">${lastUpdateText}</div>
             </div>
+            <button type="button" id="openLastUpdateHistoryBtn" class="detail-kv-box" style="background:#eef2ff;border:1.5px solid #a5b4fc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;text-align:center;box-shadow:var(--shadow-sm);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 15"></polyline>
+              </svg>
+              <span style="font-size:12.5px;font-weight:900;color:#3730a3;line-height:1.25;">Last Update History</span>
+            </button>
           </div>
         `;
 
@@ -9162,14 +9963,33 @@ renderAll();
             );
             if (!confirmed) return;
 
+            const nowAdjMs = Date.now();
             item.stockQty = newStk;
-            item.updatedAt = Date.now();
+            item.updatedAt = nowAdjMs;
+            recordProductHistoryEntry({
+              productId: item.id,
+              itemNo: item.itemNo || "",
+              productName: item.name,
+              actionType: detailAdjustDelta > 0 ? "STOCK_ADD" : "STOCK_REDUCE",
+              qtyChange: Math.abs(detailAdjustDelta),
+              prevStock: currentStk,
+              newStock: newStk,
+              note: detailAdjustDelta > 0 ? "Stock Added from Product Details" : "Stock Reduced from Product Details",
+              timestampMs: nowAdjMs
+            });
             saveState();
             renderAll();
             showToast(`Stock updated: ${currentStk} → ${newStk}`);
             openProductDetails(item.id);
           });
         }
+        const openHistBtn = document.getElementById("openLastUpdateHistoryBtn");
+        if (openHistBtn) {
+          openHistBtn.addEventListener("click", () => {
+            openLastUpdateHistoryFullPage(item.id);
+          });
+        }
+
         productDetailModal.classList.add("open");
         syncPlusButtonModalState();
       }
@@ -9924,9 +10744,25 @@ renderAll();
             if (!prod) return;
 
             if (typeVal === "Return") {
-              prod.stockQty = (Number(prod.stockQty) || 0) + qtyVal;
+              const prevRetS = Number(prod.stockQty) || 0;
+              const nextRetS = prevRetS + qtyVal;
+              const nowRetMs = Date.now();
+              prod.stockQty = nextRetS;
+              prod.updatedAt = nowRetMs;
+              recordProductHistoryEntry({
+                productId: prod.id,
+                itemNo: prod.itemNo || "",
+                productName: prod.name,
+                actionType: "RETURN",
+                qtyChange: qtyVal,
+                prevStock: prevRetS,
+                newStock: nextRetS,
+                note: "Product Returned to Stock",
+                timestampMs: nowRetMs
+              });
+            } else {
+              prod.updatedAt = Date.now();
             }
-            prod.updatedAt = Date.now();
 
             const nowRrMs = Date.now();
             state.returns.unshift({
@@ -10814,9 +11650,28 @@ renderAll();
             state.products.find((p) => String(p.name || "").toLowerCase() === String(it.name || "").toLowerCase());
           if (prod) {
             const qtyToRestore = Math.max(0, Number(it.qty) || 0);
-            prod.stockQty = (Number(prod.stockQty) || 0) + qtyToRestore;
+            const prevS = Number(prod.stockQty) || 0;
+            const nextS = prevS + qtyToRestore;
+            const nowRMs = Date.now();
+            prod.stockQty = nextS;
             prod.saleQty = Math.max(0, (Number(prod.saleQty) || 0) - qtyToRestore);
-            prod.updatedAt = Date.now();
+            prod.updatedAt = nowRMs;
+            if (qtyToRestore > 0) {
+              recordProductHistoryEntry({
+                productId: prod.id,
+                itemNo: prod.itemNo || "",
+                productName: prod.name,
+                actionType: "SALE_DELETE",
+                qtyChange: qtyToRestore,
+                prevStock: prevS,
+                newStock: nextS,
+                customerName: entry.customerName || "",
+                customerMobile: entry.mobile || "",
+                billNo: entry.billNo || "",
+                note: `Bill ${entry.billNo || ""} Reversed / Edited`,
+                timestampMs: nowRMs
+              });
+            }
           }
         });
       }
@@ -12084,6 +12939,14 @@ renderAll();
           updateDrawerCounts();
           closeOrderDeleteModal();
           renderDailyOrderFullPage();
+          recordAuditLog({
+            group: "OTHER",
+            title: `Order Deleted: ${label}`,
+            subtitle: target ? `Qty: ${target.qty || 1}` : "",
+            details: "Daily Order removed",
+            badgeText: "Deleted",
+            badgeType: "rose"
+          });
           showToast(`Deleted: ${label}`);
         };
 
@@ -12362,6 +13225,14 @@ renderAll();
           saveState();
           updateDrawerCounts();
           renderDailyOrderFullPage();
+          recordAuditLog({
+            group: "OTHER",
+            title: `Order Bought: ${target.productName}`,
+            subtitle: `Qty: ${target.qty || 1}${target.customerName ? ` · Customer: ${target.customerName}` : ""}`,
+            details: "Daily Order marked as Bought",
+            badgeText: "Bought",
+            badgeType: "indigo"
+          });
           showToast("Moved to Bought list");
           return;
         }
@@ -12380,6 +13251,457 @@ renderAll();
         renderDailyOrderFullPage();
         showToast("Moved to Delivery List");
       });
+
+      function recordAuditLog(params) {
+        if (!params) return;
+        if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+        const nowMs = params.timestampMs || Date.now();
+        const dtObj = new Date(nowMs);
+        const yyyy = dtObj.getFullYear();
+        const mm = String(dtObj.getMonth() + 1).padStart(2, "0");
+        const dd = String(dtObj.getDate()).padStart(2, "0");
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+        const dateDisplay = formatDisplayDate(isoDate);
+        const timeDisplay = formatCurrentTimeWithSeconds(dtObj);
+
+        state.auditLogs.unshift({
+          id: "aud_" + nowMs + "_" + Math.random().toString(36).slice(2, 6),
+          group: params.group || "OTHER", // STOCK | SALE | OTHER
+          title: params.title || "System Update",
+          subtitle: params.subtitle || "",
+          details: params.details || "",
+          badgeText: params.badgeText || "Updated",
+          badgeType: params.badgeType || "indigo", // emerald | rose | pink | indigo | amber
+          timestampMs: nowMs,
+          isoDate,
+          dateDisplay,
+          timeDisplay
+        });
+      }
+
+      function getAllAuditHistoryEntries() {
+        const combined = [];
+        const explicitAudits = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+        explicitAudits.forEach((a) => {
+          combined.push({ ...a, sourceStore: "auditLogs", sourceId: a.id });
+        });
+
+        // Also surface stockHistory entries if not already mirrored in auditLogs
+        const explicitStockRefIds = new Set(
+          explicitAudits.filter((a) => a.stockHistoryRefId).map((a) => a.stockHistoryRefId)
+        );
+        (Array.isArray(state.stockHistory) ? state.stockHistory : []).forEach((h) => {
+          if (explicitStockRefIds.has(h.id)) return;
+          const isSale = h.actionType === "SALE";
+          const isReduce = h.actionType === "STOCK_REDUCE";
+          const isInit = h.actionType === "INITIAL_ADD";
+          let title = isInit ? `New Product Added: ${h.productName}` : (isSale ? `Product Sold: ${h.productName}` : (isReduce ? `Stock Reduced: ${h.productName}` : `Stock Added: ${h.productName}`));
+          let details = isSale
+            ? `Buyer: ${h.customerName || "Customer"}${h.customerMobile ? ` (${h.customerMobile})` : ""}${h.billNo ? ` · Bill: ${h.billNo}` : ""} · Amount: ${formatCurrency(h.totalAmount || 0)}`
+            : `Stock: ${h.prevStock ?? 0} → ${h.newStock ?? 0}${h.note ? ` · ${h.note}` : ""}`;
+          combined.push({
+            id: "sh_map_" + h.id,
+            sourceStore: "stockHistory",
+            sourceId: h.id,
+            group: isSale ? "SALE" : "STOCK",
+            title,
+            subtitle: h.itemNo ? `Item #${h.itemNo}` : "",
+            details,
+            badgeText: isSale ? `-${Math.abs(Number(h.qtyChange) || 0)} Sold` : (isReduce ? `-${Math.abs(Number(h.qtyChange) || 0)} Pcs` : `+${Math.abs(Number(h.qtyChange) || 0)} Pcs`),
+            badgeType: isSale ? "pink" : (isReduce ? "rose" : "emerald"),
+            timestampMs: Number(h.timestampMs) || 0,
+            isoDate: h.isoDate || toComparableIsoDate(h.dateDisplay),
+            dateDisplay: h.dateDisplay || "",
+            timeDisplay: h.timeDisplay || ""
+          });
+        });
+
+        combined.sort((a, b) => (Number(b.timestampMs) || 0) - (Number(a.timestampMs) || 0));
+        return combined;
+      }
+
+      let auditSearchQuery = "";
+      let auditFromDate = "";
+      let auditToDate = "";
+      let auditCategoryFilter = "ALL";
+      let auditSelectionMode = false;
+      let selectedAuditCompositeKeys = new Set();
+
+      function makeAuditCompositeKey(entry) {
+        return `${entry.sourceStore}::${entry.sourceId}`;
+      }
+
+      function syncAuditSelectionBarUI() {
+        const barEl = document.getElementById("auditSelectionActionBar");
+        const countLbl = document.getElementById("auditSelectedCountLabel");
+        if (!barEl) return;
+        const selCount = selectedAuditCompositeKeys.size;
+        if (auditSelectionMode && selCount > 0) {
+          barEl.style.display = "flex";
+          if (countLbl) countLbl.textContent = `${selCount} Selected`;
+        } else {
+          auditSelectionMode = false;
+          selectedAuditCompositeKeys.clear();
+          barEl.style.display = "none";
+        }
+      }
+
+      function renderAuditHistoryFullPage() {
+        const allEntries = getAllAuditHistoryEntries();
+        const rawQ = auditSearchQuery.trim();
+        const q = rawQ.toLowerCase();
+
+        const clearSearchBtn = document.getElementById("clearAuditHistorySearchBtn");
+        if (clearSearchBtn) clearSearchBtn.classList.toggle("visible", rawQ.length > 0);
+
+        const clearDateBtn = document.getElementById("clearAuditDateFilterBtn");
+        if (clearDateBtn) clearDateBtn.style.display = (auditFromDate || auditToDate) ? "inline-block" : "none";
+
+        document.querySelectorAll("[data-audit-cat]").forEach((btn) => {
+          const catVal = btn.getAttribute("data-audit-cat");
+          btn.className = "warranty-choice-btn no-wrap" + (auditCategoryFilter === catVal ? " active-yes" : "");
+          btn.style.padding = "7px 3px";
+          btn.style.fontSize = "11.5px";
+        });
+
+        const filtered = allEntries.filter((entry) => {
+          if (auditCategoryFilter !== "ALL" && entry.group !== auditCategoryFilter) return false;
+          const eIso = entry.isoDate || toComparableIsoDate(entry.dateDisplay);
+          if (auditFromDate && (!eIso || eIso < auditFromDate)) return false;
+          if (auditToDate && (!eIso || eIso > auditToDate)) return false;
+          if (!q) return true;
+          return `${entry.title} ${entry.subtitle} ${entry.details} ${entry.badgeText} ${entry.dateDisplay} ${entry.timeDisplay}`
+            .toLowerCase()
+            .includes(q);
+        });
+
+        const countBadge = document.getElementById("auditHistoryCountBadge");
+        if (countBadge) countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Log" : "Logs"}`;
+
+        const listEl = document.getElementById("auditHistoryList");
+        if (!listEl) return;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">No Audit History Found</div>
+              <p class="empty-desc">All product additions, stock updates, sales, and edits appear here automatically.</p>
+            </div>
+          `;
+          syncAuditSelectionBarUI();
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((entry) => {
+            const cKey = makeAuditCompositeKey(entry);
+            const isSelected = selectedAuditCompositeKeys.has(cKey);
+            let borderCol = "#4f46e5";
+            let badgeClass = "item-no-pill";
+            if (entry.badgeType === "emerald") {
+              borderCol = "#059669";
+              badgeClass = "warranty-badge-yes";
+            } else if (entry.badgeType === "rose") {
+              borderCol = "#e11d48";
+              badgeClass = "warranty-days-pill expired";
+            } else if (entry.badgeType === "pink") {
+              borderCol = "#db2777";
+              badgeClass = "price-pill";
+            } else if (entry.badgeType === "amber") {
+              borderCol = "#d97706";
+              badgeClass = "warranty-days-pill";
+            }
+
+            const checkIndicator = auditSelectionMode
+              ? `<span style="width:20px;height:20px;border-radius:6px;border:2px solid ${isSelected ? "#4f46e5" : "#94a3b8"};background:${isSelected ? "#4f46e5" : "#ffffff"};color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0;">${isSelected ? "✓" : ""}</span>`
+              : "";
+
+            return `
+              <div class="warranty-item-card audit-history-card ${isSelected ? "audit-card-selected" : ""}" data-audit-ckey="${escapeHtml(cKey)}" style="border-left-color:${borderCol};cursor:pointer;user-select:none;-webkit-user-select:none;">
+                <div class="warranty-item-top">
+                  <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1;">
+                    ${checkIndicator}
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:14px;font-weight:900;color:var(--text-main);" class="word-wrap-clean">${highlightSearchText(entry.title, rawQ)}</div>
+                      ${entry.subtitle ? `<div class="live-match-sub" style="margin-top:2px;font-weight:700;">${highlightSearchText(entry.subtitle, rawQ)}</div>` : ""}
+                      <div style="font-size:11.5px;font-weight:800;color:#4f46e5;margin-top:3px;">
+                        Date: ${escapeHtml(entry.dateDisplay || "—")} &nbsp;·&nbsp; Time: ${escapeHtml(entry.timeDisplay || "—")}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="${badgeClass} no-wrap">${escapeHtml(entry.badgeText || "Updated")}</span>
+                </div>
+                ${entry.details ? `<div class="live-match-sub word-wrap-clean" style="color:#334155;font-weight:700;">${highlightSearchText(entry.details, rawQ)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+
+        syncAuditSelectionBarUI();
+      }
+
+      function openAuditHistoryFullPage() {
+        closeDrawer();
+        auditSearchQuery = "";
+        auditFromDate = "";
+        auditToDate = "";
+        auditCategoryFilter = "ALL";
+        auditSelectionMode = false;
+        selectedAuditCompositeKeys.clear();
+        const sInp = document.getElementById("auditHistorySearchInput");
+        const fInp = document.getElementById("auditFromDateInput");
+        const tInp = document.getElementById("auditToDateInput");
+        if (sInp) sInp.value = "";
+        if (fInp) fInp.value = "";
+        if (tInp) tInp.value = "";
+        renderAuditHistoryFullPage();
+        document.getElementById("auditHistoryFullPage").classList.add("open");
+        syncPlusButtonModalState();
+      }
+
+      function closeAuditHistoryFullPage() {
+        auditSelectionMode = false;
+        selectedAuditCompositeKeys.clear();
+        syncAuditSelectionBarUI();
+        document.getElementById("auditHistoryFullPage").classList.remove("open");
+        syncPlusButtonModalState();
+      }
+
+      document.getElementById("closeAuditHistoryPageBtn").addEventListener("click", closeAuditHistoryFullPage);
+
+      const debouncedRenderAuditHistory = debounceFn(renderAuditHistoryFullPage, 160);
+      document.getElementById("auditHistorySearchInput").addEventListener("input", (e) => {
+        auditSearchQuery = e.target.value;
+        debouncedRenderAuditHistory();
+      });
+      document.getElementById("clearAuditHistorySearchBtn").addEventListener("click", () => {
+        auditSearchQuery = "";
+        const sInp = document.getElementById("auditHistorySearchInput");
+        if (sInp) {
+          sInp.value = "";
+          sInp.focus();
+        }
+        renderAuditHistoryFullPage();
+      });
+      document.getElementById("auditFromDateInput").addEventListener("change", (e) => {
+        auditFromDate = e.target.value;
+        renderAuditHistoryFullPage();
+      });
+      document.getElementById("auditToDateInput").addEventListener("change", (e) => {
+        auditToDate = e.target.value;
+        renderAuditHistoryFullPage();
+      });
+      document.getElementById("clearAuditDateFilterBtn").addEventListener("click", () => {
+        auditFromDate = "";
+        auditToDate = "";
+        document.getElementById("auditFromDateInput").value = "";
+        document.getElementById("auditToDateInput").value = "";
+        renderAuditHistoryFullPage();
+      });
+      document.querySelectorAll("[data-audit-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          auditCategoryFilter = btn.getAttribute("data-audit-cat") || "ALL";
+          renderAuditHistoryFullPage();
+        });
+      });
+
+      // 1-second touch/hold long press on Audit History cards to select & multi-select
+      let activeAuditLongPress = null;
+      let auditLongPressJustFired = false;
+      const auditHistoryListEl = document.getElementById("auditHistoryList");
+
+      auditHistoryListEl.addEventListener("pointerdown", (e) => {
+        const card = e.target.closest(".audit-history-card");
+        if (!card) return;
+        const cKey = card.getAttribute("data-audit-ckey");
+        if (!cKey) return;
+
+        auditLongPressJustFired = false;
+        const timer = setTimeout(() => {
+          auditLongPressJustFired = true;
+          activeAuditLongPress = null;
+          auditSelectionMode = true;
+          selectedAuditCompositeKeys.add(cKey);
+          renderAuditHistoryFullPage();
+        }, 1000);
+
+        activeAuditLongPress = {
+          startX: e.clientX,
+          startY: e.clientY,
+          timer
+        };
+      });
+
+      auditHistoryListEl.addEventListener("pointermove", (e) => {
+        if (!activeAuditLongPress) return;
+        if (
+          Math.abs(e.clientX - activeAuditLongPress.startX) > 10 ||
+          Math.abs(e.clientY - activeAuditLongPress.startY) > 10
+        ) {
+          clearTimeout(activeAuditLongPress.timer);
+          activeAuditLongPress = null;
+        }
+      });
+
+      function cancelAuditLongPress() {
+        if (activeAuditLongPress) {
+          clearTimeout(activeAuditLongPress.timer);
+          activeAuditLongPress = null;
+        }
+      }
+
+      document.addEventListener("pointerup", cancelAuditLongPress);
+      document.addEventListener("pointercancel", cancelAuditLongPress);
+
+      auditHistoryListEl.addEventListener("click", (e) => {
+        if (auditLongPressJustFired) {
+          auditLongPressJustFired = false;
+          return;
+        }
+        if (!auditSelectionMode) return;
+        const card = e.target.closest(".audit-history-card");
+        if (!card) return;
+        const cKey = card.getAttribute("data-audit-ckey");
+        if (!cKey) return;
+
+        if (selectedAuditCompositeKeys.has(cKey)) {
+          selectedAuditCompositeKeys.delete(cKey);
+        } else {
+          selectedAuditCompositeKeys.add(cKey);
+        }
+        if (selectedAuditCompositeKeys.size === 0) {
+          auditSelectionMode = false;
+        }
+        renderAuditHistoryFullPage();
+      });
+
+      document.getElementById("auditCancelSelectBtn").addEventListener("click", () => {
+        auditSelectionMode = false;
+        selectedAuditCompositeKeys.clear();
+        renderAuditHistoryFullPage();
+      });
+
+      document.getElementById("auditSelectAllBtn").addEventListener("click", () => {
+        const visibleCards = auditHistoryListEl.querySelectorAll(".audit-history-card[data-audit-ckey]");
+        visibleCards.forEach((c) => {
+          const k = c.getAttribute("data-audit-ckey");
+          if (k) selectedAuditCompositeKeys.add(k);
+        });
+        auditSelectionMode = selectedAuditCompositeKeys.size > 0;
+        renderAuditHistoryFullPage();
+      });
+
+      function openAuditPasswordModal() {
+        const savedPwd = String(state.securityPassword || "").trim();
+        if (!savedPwd) {
+          showToast("Set a Security Password in Settings first before deleting Audit History");
+          return;
+        }
+        const count = selectedAuditCompositeKeys.size;
+        if (count === 0) return;
+        const subEl = document.getElementById("auditPwdPromptSubtitle");
+        if (subEl) {
+          subEl.textContent = `Enter your Settings Security Password to permanently delete ${count} selected ${count === 1 ? "history log" : "history logs"}.`;
+        }
+        const inp = document.getElementById("auditPwdVerifyInput");
+        if (inp) inp.value = "";
+        document.getElementById("auditPasswordModal").classList.add("open");
+        syncPlusButtonModalState();
+        requestAnimationFrame(() => {
+          if (inp) inp.focus();
+        });
+      }
+
+      function closeAuditPasswordModal() {
+        document.getElementById("auditPasswordModal").classList.remove("open");
+        syncPlusButtonModalState();
+      }
+
+      document.getElementById("auditDeleteSelectedBtn").addEventListener("click", openAuditPasswordModal);
+      document.getElementById("closeAuditPwdModalBtn").addEventListener("click", closeAuditPasswordModal);
+      document.getElementById("cancelAuditPwdModalBtn").addEventListener("click", closeAuditPasswordModal);
+      document.getElementById("auditPasswordModal").addEventListener("click", (e) => {
+        if (e.target === document.getElementById("auditPasswordModal")) closeAuditPasswordModal();
+      });
+
+      document.getElementById("auditPwdVerifyForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = document.getElementById("auditPwdVerifyInput").value.trim();
+        const savedPwd = String(state.securityPassword || "").trim();
+        if (!savedPwd) {
+          showToast("Set a Security Password in Settings first");
+          closeAuditPasswordModal();
+          return;
+        }
+        if (entered !== savedPwd) {
+          showToast("Incorrect password! Audit history not deleted");
+          return;
+        }
+
+        const auditIdsToDelete = new Set();
+        const stockHistoryIdsToDelete = new Set();
+        selectedAuditCompositeKeys.forEach((cKey) => {
+          const [storeName, rawId] = cKey.split("::");
+          if (storeName === "auditLogs" && rawId) auditIdsToDelete.add(rawId);
+          if (storeName === "stockHistory" && rawId) stockHistoryIdsToDelete.add(rawId);
+        });
+
+        const deletedCount = selectedAuditCompositeKeys.size;
+        if (Array.isArray(state.auditLogs) && auditIdsToDelete.size > 0) {
+          state.auditLogs = state.auditLogs.filter((a) => !auditIdsToDelete.has(a.id));
+        }
+        if (Array.isArray(state.stockHistory) && stockHistoryIdsToDelete.size > 0) {
+          state.stockHistory = state.stockHistory.filter((h) => !stockHistoryIdsToDelete.has(h.id));
+        }
+
+        auditSelectionMode = false;
+        selectedAuditCompositeKeys.clear();
+        saveState();
+        updateDrawerCounts();
+        closeAuditPasswordModal();
+        renderAuditHistoryFullPage();
+        showToast(`${deletedCount} Audit ${deletedCount === 1 ? "log" : "logs"} deleted`);
+      });
+
+      // Hook recordProductHistoryEntry to also mirror into state.auditLogs
+      const _origRecordProductHistoryEntry = recordProductHistoryEntry;
+      recordProductHistoryEntry = function (params) {
+        _origRecordProductHistoryEntry(params);
+        if (!params || !params.productId) return;
+        const latestSh = Array.isArray(state.stockHistory) && state.stockHistory[0] ? state.stockHistory[0] : null;
+        const act = params.actionType || "STOCK_ADD";
+        const isSale = act === "SALE";
+        const isReduce = act === "STOCK_REDUCE";
+        const isInit = act === "INITIAL_ADD";
+        const title = isInit
+          ? `New Product Added: ${params.productName}`
+          : isSale
+          ? `Product Sold: ${params.productName}`
+          : isReduce
+          ? `Stock Reduced: ${params.productName}`
+          : act === "SALE_DELETE"
+          ? `Bill Deleted / Stock Restored: ${params.productName}`
+          : act === "RETURN"
+          ? `Customer Return: ${params.productName}`
+          : `Stock Added: ${params.productName}`;
+
+        const details = isSale
+          ? `Buyer: ${params.customerName || "Customer"}${params.customerMobile ? ` (${params.customerMobile})` : ""}${params.billNo ? ` · Bill: ${params.billNo}` : ""} · Amount: ${formatCurrency(params.totalAmount || 0)}`
+          : `Stock: ${params.prevStock ?? 0} → ${params.newStock ?? 0}${params.note ? ` · ${params.note}` : ""}`;
+
+        recordAuditLog({
+          group: isSale ? "SALE" : "STOCK",
+          title,
+          subtitle: params.itemNo ? `Item #${params.itemNo}` : "",
+          details,
+          badgeText: isSale ? `-${Math.abs(Number(params.qtyChange) || 0)} Sold` : (isReduce ? `-${Math.abs(Number(params.qtyChange) || 0)} Pcs` : `+${Math.abs(Number(params.qtyChange) || 0)} Pcs`),
+          badgeType: isSale ? "pink" : (isReduce ? "rose" : "emerald"),
+          timestampMs: params.timestampMs || Date.now()
+        });
+        if (latestSh && state.auditLogs[0]) {
+          state.auditLogs[0].stockHistoryRefId = latestSh.id;
+        }
+      };
 
       function openDrawerSection(sectionKey) {
         closeDrawer();
@@ -12405,6 +13727,10 @@ renderAll();
         }
         if (sectionKey === "warranty") {
           openWarrantyFullPage();
+          return;
+        }
+        if (sectionKey === "audit-history") {
+          openAuditHistoryFullPage();
           return;
         }
         const titleEl = document.getElementById("drawerSectionTitle");
@@ -12628,6 +13954,14 @@ renderAll();
         saveState();
         renderAll();
         closeCompanyActionModal();
+        recordAuditLog({
+          group: "OTHER",
+          title: `Company Deleted: ${targetComp}`,
+          subtitle: `Category: ${openedCategoryName}`,
+          details: "",
+          badgeText: "Deleted",
+          badgeType: "rose"
+        });
         showToast("Company deleted");
       });
 
@@ -12656,6 +13990,14 @@ renderAll();
         saveState();
         renderAll();
         closeProductActionModal();
+        recordAuditLog({
+          group: "STOCK",
+          title: `Product Deleted: ${targetName}`,
+          subtitle: target && target.itemNo ? `Item #${target.itemNo}` : "",
+          details: target ? `Category: ${target.category} · Last Stock: ${target.stockQty}` : "Product removed",
+          badgeText: "Deleted",
+          badgeType: "rose"
+        });
         showToast(`Deleted: ${targetName}`);
       });
 
@@ -12703,18 +14045,39 @@ renderAll();
         return String(billNoVal || "").trim().replace(/^BILL-?/i, "");
       }
 
-      function getBillPayableQrAmount(billRecord) {
+      function getBillOnlineQrAmount(billRecord) {
+        const mode = String(billRecord.paymentMode || "Online");
         const totalAmount =
           billRecord.totalAmount !== undefined
             ? Number(billRecord.totalAmount) || 0
             : (billRecord.items || []).reduce((sum, it) => sum + (Number(it.unitPrice) || 0) * (Number(it.qty) || 1), 0);
         const paidAmount = billRecord.paidAmount !== undefined ? Number(billRecord.paidAmount) || 0 : totalAmount;
-        const dueAmount = billRecord.dueAmount !== undefined ? Number(billRecord.dueAmount) || 0 : Math.max(0, totalAmount - paidAmount);
-        return Math.max(0, Math.round(dueAmount > 0 ? dueAmount : totalAmount));
+
+        if (mode === "Cash") {
+          return 0;
+        }
+        if (mode === "Cash + Online") {
+          if (billRecord.onlineAmount !== undefined) {
+            return Math.max(0, Math.round(Number(billRecord.onlineAmount) || 0));
+          }
+          const cashVal = Math.max(0, Number(billRecord.cashAmount) || 0);
+          return Math.max(0, Math.round(paidAmount - cashVal));
+        }
+        return Math.max(0, Math.round(paidAmount > 0 ? paidAmount : totalAmount));
+      }
+
+      function shouldShowThermalPaymentQr(billRecord) {
+        const mode = String(billRecord.paymentMode || "Online");
+        if (mode === "Cash") return false;
+        return getBillOnlineQrAmount(billRecord) > 0;
+      }
+
+      function getBillPayableQrAmount(billRecord) {
+        return getBillOnlineQrAmount(billRecord);
       }
 
       function buildPaymentQrPayload(billRecord) {
-        const amt = getBillPayableQrAmount(billRecord);
+        const amt = getBillOnlineQrAmount(billRecord);
         const upiId = String(state.paymentQrUpiId || "").trim();
         const plainBill = stripBillPrefixOnly(billRecord.billNo || "");
         if (upiId) {
@@ -12838,13 +14201,29 @@ renderAll();
                 </div>
               `;
             })()}
-            <div style="text-align:center;padding-top:6px;">
-              <div style="font-size:9.5px;font-weight:800;margin-bottom:3px;">Scan &amp; Pay</div>
-              <div style="display:inline-flex;flex-direction:column;align-items:center;padding:4px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;">
-                ${qrSvgHtml}
-              </div>
-              <div style="font-size:10px;font-weight:900;margin-top:4px;">Thank You! Visit Again</div>
-            </div>
+            ${(() => {
+              const showPayQr = shouldShowThermalPaymentQr(billRecord);
+              const splitLine = String(billRecord.paymentMode || "") === "Cash + Online"
+                ? `<div style="font-size:9px;font-weight:700;margin-bottom:2px;">Cash: ${formatWholeCurrency(billRecord.cashAmount || 0)} · Online: ${formatWholeCurrency(qrAmt)}</div>`
+                : "";
+              if (!showPayQr) {
+                return `
+                  <div style="text-align:center;padding-top:6px;">
+                    <div style="font-size:10px;font-weight:900;margin-top:4px;">Thank You! Visit Again</div>
+                  </div>
+                `;
+              }
+              return `
+                <div style="text-align:center;padding-top:6px;">
+                  ${splitLine}
+                  <div style="font-size:9.5px;font-weight:800;margin-bottom:3px;">Scan &amp; Pay (${formatWholeCurrency(qrAmt)})</div>
+                  <div style="display:inline-flex;flex-direction:column;align-items:center;padding:4px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;">
+                    ${qrSvgHtml}
+                  </div>
+                  <div style="font-size:10px;font-weight:900;margin-top:4px;">Thank You! Visit Again</div>
+                </div>
+              `;
+            })()}
             ${tcHtml}
           </div>
         `;
@@ -12869,17 +14248,16 @@ renderAll();
           "printing-thermal-bill"
         );
 
-        // Ensure A5 Bill Modal is rendered and visible on screen
+        // Ensure A5 Bill Preview is rendered and visible
         openA4BillModal(billRec);
 
-        // 1. If Cordova Printer plugin is installed, invoke native printer selection dialog directly
+        // 1. Cordova Native Printer Plugin (shows Android Print Preview & Printer selection directly)
         try {
           if (window.cordova && window.cordova.plugins && window.cordova.plugins.printer) {
             const pPlugin = window.cordova.plugins.printer;
-            const sheetHtml = document.getElementById("a4BillSheetContent")
-              ? document.getElementById("a4BillSheetContent").outerHTML
-              : "";
-            const printableDoc = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>body{margin:0;padding:12px;font-family:sans-serif;background:#fff;color:#0f172a;}.a5-bill-sheet{width:100%;border:1.5px solid #cbd5e1;border-radius:10px;padding:14px;}.a5-bill-top{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #0f172a;padding-bottom:8px;}.a5-shop-name{font-size:16px;font-weight:900;margin:0;}.a5-shop-addr{font-size:11px;color:#475569;margin-top:3px;}.a5-qr-box{display:flex;flex-direction:column;align-items:center;}.a5-qr-caption{font-size:9.5px;font-weight:800;}.a5-meta-grid{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0;font-size:12px;}.a5-items-table{width:100%;border-collapse:collapse;font-size:12px;}.a5-items-table th,.a5-items-table td{border:1px solid #cbd5e1;padding:6px;text-align:left;}.a5-total-row{margin-top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12.5px;font-weight:800;}</style></head><body>${sheetHtml}</body></html>`;
+            const sheetEl = document.getElementById("a4BillSheetContent");
+            const sheetHtml = sheetEl ? sheetEl.outerHTML : "";
+            const printableDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>@page{size:A5 portrait;margin:8mm;}body{margin:0;padding:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:#fff;color:#0f172a;}.a5-bill-sheet{width:100%;max-width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;background:#fff;}.a5-bill-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:2px solid #0f172a;padding-bottom:10px;}.a5-shop-name{font-size:17px;font-weight:900;margin:0;}.a5-shop-addr{font-size:11px;color:#475569;margin-top:3px;line-height:1.35;}.a5-qr-box{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;}.a5-qr-caption{font-size:9.5px;font-weight:800;color:#334155;}.a5-meta-grid{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0;font-size:12px;}.detail-kv-label{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;}.detail-kv-val{font-size:13.5px;font-weight:800;color:#0f172a;}.live-match-sub{font-size:11px;color:#475569;}.a5-items-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;}.a5-items-table th,.a5-items-table td{border:1px solid #cbd5e1;padding:6px 7px;text-align:left;}.a5-items-table th{background:#f8fafc;font-weight:800;}.a5-total-row{margin-top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12.5px;font-weight:800;}.a5-grand-total-line{font-size:14px;font-weight:900;}</style></head><body>${sheetHtml}</body></html>`;
             if (typeof pPlugin.print === "function") {
               pPlugin.print(printableDoc, { name: `Bill-${billRec.billNo || "Receipt"}`, duplex: false });
               return;
@@ -12887,22 +14265,17 @@ renderAll();
           }
         } catch (pErr) {}
 
-        // 2. Standard Android WebView / Browser Print Spooler (opens printer selection list)
+        // 2. Standard Android WebView / Browser Print Preview & Spooler
         requestAnimationFrame(() => {
           setTimeout(() => {
             try {
               window.print();
             } catch (wErr) {
-              showToast("Printer dialog unavailable on this device");
+              showToast("Print preview unavailable on this device");
             }
-          }, 60);
+          }, 80);
         });
       }
-
-      document.getElementById("selectNormalA5PrintBtn").addEventListener("click", () => {
-        closePrintModeChoiceModal();
-        triggerNormalPrinterSelectDialog();
-      });
 
       function buildEscPosBillPayload(billRecord) {
         const ESC = "\x1B";
@@ -13006,17 +14379,23 @@ renderAll();
           out += "\n" + BOLD_ON + "Please Scan & Warranty Claims\n" + BOLD_OFF;
         }
 
-        out += "\n" + ALIGN_CENTER + BOLD_ON + "Scan & Pay\n" + BOLD_OFF;
+        const escOnlineQrAmt = getBillOnlineQrAmount(billRecord);
+        if (String(billRecord.paymentMode || "") === "Cash + Online") {
+          out += "\n" + ALIGN_LEFT + `Cash: Rs.${Math.round(Number(billRecord.cashAmount) || 0)}  Online: Rs.${escOnlineQrAmt}\n`;
+        }
+        if (shouldShowThermalPaymentQr(billRecord)) {
+          out += "\n" + ALIGN_CENTER + BOLD_ON + `Scan & Pay (Rs.${escOnlineQrAmt})\n` + BOLD_OFF;
 
-        // Native ESC/POS QR code command (model 2, size 4, error correction M)
-        const qrBytes = qrPayload.length + 3;
-        const pL = String.fromCharCode(qrBytes & 0xff);
-        const pH = String.fromCharCode((qrBytes >> 8) & 0xff);
-        out += GS + "(k" + "\x04\x00\x31\x41\x32\x00";
-        out += GS + "(k" + "\x03\x00\x31\x43\x04";
-        out += GS + "(k" + "\x03\x00\x31\x45\x31";
-        out += GS + "(k" + pL + pH + "\x31\x50\x30" + qrPayload;
-        out += GS + "(k" + "\x03\x00\x31\x51\x30";
+          // Native ESC/POS QR code command (model 2, size 4, error correction M)
+          const qrBytes = qrPayload.length + 3;
+          const pL = String.fromCharCode(qrBytes & 0xff);
+          const pH = String.fromCharCode((qrBytes >> 8) & 0xff);
+          out += GS + "(k" + "\x04\x00\x31\x41\x32\x00";
+          out += GS + "(k" + "\x03\x00\x31\x43\x04";
+          out += GS + "(k" + "\x03\x00\x31\x45\x31";
+          out += GS + "(k" + pL + pH + "\x31\x50\x30" + qrPayload;
+          out += GS + "(k" + "\x03\x00\x31\x51\x30";
+        }
         out += "\n" + ALIGN_CENTER + BOLD_ON + "Thank You! Visit Again\n" + BOLD_OFF;
 
         if (tcList.length > 0) {
@@ -13275,6 +14654,18 @@ renderAll();
 
       payModeOnlineBtn.addEventListener("click", () => setSalePaymentModeUI("Online"));
       payModeCashBtn.addEventListener("click", () => setSalePaymentModeUI("Cash"));
+      const payModeSplitBtnEl = document.getElementById("payModeSplitBtn");
+      if (payModeSplitBtnEl) {
+        payModeSplitBtnEl.addEventListener("click", () => setSalePaymentModeUI("Cash + Online"));
+      }
+      const splitCashInpEl = document.getElementById("saleSplitCashAmountInput");
+      const splitOnlineInpEl = document.getElementById("saleSplitOnlineAmountInput");
+      if (splitCashInpEl) {
+        splitCashInpEl.addEventListener("input", () => syncSplitPaymentAmounts("cash"));
+      }
+      if (splitOnlineInpEl) {
+        splitOnlineInpEl.addEventListener("input", () => syncSplitPaymentAmounts("online"));
+      }
 
       saleDiscountManualInput.addEventListener("input", () => {
         discountSourceMode = "manual";
@@ -13425,9 +14816,12 @@ renderAll();
           }
           const sellQty = Math.min(c.qty, Number(prod.stockQty) || 0);
           if (sellQty > 0) {
-            prod.stockQty = (Number(prod.stockQty) || 0) - sellQty;
+            const beforeSaleStk = Number(prod.stockQty) || 0;
+            const afterSaleStk = beforeSaleStk - sellQty;
+            const saleEventMs = Date.now();
+            prod.stockQty = afterSaleStk;
             prod.saleQty = (Number(prod.saleQty) || 0) + sellQty;
-            prod.updatedAt = Date.now();
+            prod.updatedAt = saleEventMs;
 
             const rawName = String(c.customName !== undefined && c.customName.trim() !== "" ? c.customName.trim() : prod.name);
             const finalItemName = rawName.toLowerCase() === "mobile glass" ? "Mobile Glass" : formatSpecialProductName(rawName);
@@ -13444,7 +14838,10 @@ renderAll();
               name: finalItemName,
               qty: sellQty,
               unitPrice,
-              warrantyMonths: activeWar
+              warrantyMonths: activeWar,
+              prevStock: beforeSaleStk,
+              newStock: afterSaleStk,
+              saleEventMs
             });
           }
         });
@@ -13513,6 +14910,10 @@ renderAll();
             items: soldItemsDetail,
             itemsSummary: soldSummaries.join(", "),
             paymentMode: salePaymentMode,
+            cashAmount: salePaymentMode === "Cash" ? paidAmount : (salePaymentMode === "Cash + Online" ? Math.max(0, parseFloat((document.getElementById("saleSplitCashAmountInput") || {}).value) || 0) : 0),
+            onlineAmount: salePaymentMode === "Online" ? paidAmount : (salePaymentMode === "Cash + Online" ? Math.max(0, parseFloat((document.getElementById("saleSplitOnlineAmountInput") || {}).value) || 0) : 0),
+            cashAmount: salePaymentMode === "Cash" ? paidAmount : (salePaymentMode === "Cash + Online" ? Math.max(0, parseFloat((document.getElementById("saleSplitCashAmountInput") || {}).value) || 0) : 0),
+            onlineAmount: salePaymentMode === "Online" ? paidAmount : (salePaymentMode === "Cash + Online" ? Math.max(0, parseFloat((document.getElementById("saleSplitOnlineAmountInput") || {}).value) || 0) : 0),
             discountPct,
             discountAmount,
             subtotalAmount: subtotal,
@@ -13525,6 +14926,30 @@ renderAll();
           };
 
           state.ledger.unshift(billRecord);
+        }
+
+        if (billRecord && Array.isArray(soldItemsDetail)) {
+          soldItemsDetail.forEach((sIt) => {
+            if (!sIt.productId) return;
+            recordProductHistoryEntry({
+              productId: sIt.productId,
+              itemNo: sIt.itemNo || "",
+              productName: sIt.name,
+              actionType: "SALE",
+              qtyChange: sIt.qty,
+              prevStock: sIt.prevStock,
+              newStock: sIt.newStock,
+              customerName: custName,
+              customerMobile: custMobile,
+              customerAddress: custAddress,
+              billNo: billRecord.billNo || "",
+              unitPrice: sIt.unitPrice,
+              totalAmount: (Number(sIt.unitPrice) || 0) * (Number(sIt.qty) || 1),
+              paymentMode: salePaymentMode,
+              note: wasEditing ? "Sale Bill Updated" : "Product Sold",
+              timestampMs: sIt.saleEventMs || Date.now()
+            });
+          });
         }
 
         // Reset one-time selections for next sale
@@ -13557,7 +14982,21 @@ renderAll();
       });
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
+        let handledByPointerDown = false;
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          const tab = btn.getAttribute("data-tab");
+          if (tab) {
+            handledByPointerDown = true;
+            switchTab(tab);
+            setTimeout(() => { handledByPointerDown = false; }, 350);
+          }
+        }, { passive: true });
         btn.addEventListener("click", () => {
+          if (handledByPointerDown) {
+            handledByPointerDown = false;
+            return;
+          }
           const tab = btn.getAttribute("data-tab");
           if (tab) switchTab(tab);
         });
@@ -13731,6 +15170,14 @@ renderAll();
         saveState();
         renderAll();
         closeCategoryDetailsModal();
+        recordAuditLog({
+          group: "OTHER",
+          title: `Category Updated: ${newName}`,
+          subtitle: oldName !== newName ? `Renamed from ${oldName}` : "Settings updated",
+          details: `Warranty: ${editCategoryHasWarranty ? "Yes" : "No"} · Location: ${editCategoryHasLocation ? "ON" : "OFF"}`,
+          badgeText: "Edited",
+          badgeType: "indigo"
+        });
         showToast("Category updated");
       });
 
@@ -13750,6 +15197,14 @@ renderAll();
         saveState();
         renderAll();
         closeCategoryDetailsModal();
+        recordAuditLog({
+          group: "OTHER",
+          title: `Category Deleted: ${oldName}`,
+          subtitle: "Category removed",
+          details: "",
+          badgeText: "Deleted",
+          badgeType: "rose"
+        });
         showToast("Category deleted");
       });
 
@@ -13908,8 +15363,23 @@ renderAll();
             );
             if (!confirmed) return;
 
+            const nowQsMs = Date.now();
+            const qsDelta = finalStock - currentBase;
             target.stockQty = finalStock;
-            target.updatedAt = Date.now();
+            target.updatedAt = nowQsMs;
+            if (qsDelta !== 0) {
+              recordProductHistoryEntry({
+                productId: target.id,
+                itemNo: target.itemNo || "",
+                productName: target.name,
+                actionType: qsDelta > 0 ? "STOCK_ADD" : "STOCK_REDUCE",
+                qtyChange: Math.abs(qsDelta),
+                prevStock: currentBase,
+                newStock: finalStock,
+                note: qsDelta > 0 ? "Quick Stock Added" : "Quick Stock Reduced",
+                timestampMs: nowQsMs
+              });
+            }
             quickStockPendingDelta = 0;
             saveState();
             renderAll();
@@ -14173,6 +15643,8 @@ renderAll();
             const prevItem = state.products[idx];
             const idTsMatch = String(prevItem.id || "").match(/(\d{12,13})/);
             const preservedCreatedAt = prevItem.createdAt || (idTsMatch ? parseInt(idTsMatch[1], 10) : Date.now());
+            const prevStkNum = Number(prevItem.stockQty) || 0;
+            const nowUpdMs = Date.now();
             state.products[idx] = {
               ...prevItem,
               itemNo,
@@ -14189,16 +15661,40 @@ renderAll();
               minStockQty,
               warrantyMonths,
               createdAt: preservedCreatedAt,
-              updatedAt: Date.now()
+              updatedAt: nowUpdMs
             };
+            const diffStk = stockQty - prevStkNum;
+            if (diffStk !== 0) {
+              recordProductHistoryEntry({
+                productId: prevItem.id,
+                itemNo,
+                productName: name,
+                actionType: diffStk > 0 ? "STOCK_ADD" : "STOCK_REDUCE",
+                qtyChange: Math.abs(diffStk),
+                prevStock: prevStkNum,
+                newStock: stockQty,
+                note: diffStk > 0 ? "Stock Added via Edit Product" : "Stock Reduced via Edit Product",
+                timestampMs: nowUpdMs
+              });
+            }
+            recordAuditLog({
+              group: "STOCK",
+              title: `Product Updated: ${name}`,
+              subtitle: `${itemNo ? `#${itemNo} · ` : ""}${category}${company ? ` (${company})` : ""}`,
+              details: `Price: ${formatCurrency(price)} · Stock: ${stockQty} · Sale: ${saleQty}`,
+              badgeText: "Edited",
+              badgeType: "indigo",
+              timestampMs: nowUpdMs
+            });
             showToast("Product updated & saved");
           }
         } else {
           const okAddP = await requestConfirmation(`Add new product "${name}" to ${category}?`, "Confirm Add Product");
           if (!okAddP) return;
           const nowCreatedMs = Date.now();
+          const newProdId = "p_" + nowCreatedMs + "_" + Math.random().toString(36).slice(2, 6);
           state.products.unshift({
-            id: "p_" + nowCreatedMs + "_" + Math.random().toString(36).slice(2, 6),
+            id: newProdId,
             itemNo,
             productCode,
             locationNo,
@@ -14214,6 +15710,18 @@ renderAll();
             warrantyMonths,
             createdAt: nowCreatedMs,
             updatedAt: nowCreatedMs
+          });
+          recordProductHistoryEntry({
+            productId: newProdId,
+            itemNo,
+            productName: name,
+            actionType: "INITIAL_ADD",
+            qtyChange: stockQty,
+            prevStock: 0,
+            newStock: stockQty,
+            unitPrice: price,
+            note: "New Product Added",
+            timestampMs: nowCreatedMs
           });
           showToast("Product added & saved");
         }
@@ -14382,6 +15890,14 @@ renderAll();
         saveState();
         renderAll();
         closeAddCategoryModal();
+        recordAuditLog({
+          group: "OTHER",
+          title: `Category Added: ${val}`,
+          subtitle: `Warranty: ${newCategoryHasWarranty ? "Yes" : "No"} · Location: ${newCategoryHasLocation ? "ON" : "OFF"}`,
+          details: "New product category created",
+          badgeText: "Category +",
+          badgeType: "emerald"
+        });
         showToast("Category added & saved");
       });
 
@@ -14506,6 +16022,8 @@ MS ADVANCED MOBICARE full stock & sales backup (${state.lastBackupDateTime}). Fi
                 damagedProducts: Array.isArray(parsed.damagedProducts) ? parsed.damagedProducts : [],
                 orders: Array.isArray(parsed.orders) ? parsed.orders : [],
                 lsrBoughtItems: Array.isArray(parsed.lsrBoughtItems) ? parsed.lsrBoughtItems : [],
+                stockHistory: Array.isArray(parsed.stockHistory) ? parsed.stockHistory : [],
+                auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
                 securityPassword: typeof parsed.securityPassword === "string" ? parsed.securityPassword : (state.securityPassword || ""),
                 lastBackupDateTime: typeof parsed.lastBackupDateTime === "string" ? parsed.lastBackupDateTime : (state.lastBackupDateTime || ""),
                 backupGmailId: typeof parsed.backupGmailId === "string" ? parsed.backupGmailId : (state.backupGmailId || "")
